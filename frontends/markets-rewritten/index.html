@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markets Rewritten: Tokenised Velocity in a Thin Market · Kartikeya Singh</title>
+<meta name="description" content="Interactive edition of Markets Rewritten: how tokenisation pushes India's concentrated equity market toward its absorptive ceiling about 1.5x faster.">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  :root { --accent: #00f0ff; }
+  body { background: #03070a; }
+  body::after { content:""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(#00f0ff08 1px, transparent 1px), linear-gradient(90deg, #00f0ff08 1px, transparent 1px); background-size: 48px 48px; }
+  section, header, footer { position: relative; z-index: 1; }
+  .hero { min-height: 100vh; display: grid; align-items: center; padding-top: 70px; overflow: hidden; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .9; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero h1 { text-shadow: 0 0 40px #00f0ff33; }
+  .thesis { font-family: var(--display); font-size: clamp(1.4rem, 3.4vw, 2.6rem); line-height: 1.2; font-weight: 700; max-width: 1000px; }
+  .thesis em { font-style: normal; color: var(--accent); }
+  .strike { position: relative; color: #666; }
+  .strike::after { content:""; position:absolute; left:0; right:0; top:52%; height:4px; background: #ff007f; transform: scaleX(0); transform-origin: left; transition: transform .8s .4s; }
+  .in .strike::after { transform: scaleX(1); }
+
+  .tiers { display: flex; height: 64px; margin: 26px 0 8px; border: 1px solid #1a2a30; }
+  .tiers div { display:flex; align-items:center; justify-content:center; font-size: 12px; color:#000; font-weight:700; transition: flex 1.4s cubic-bezier(.2,.8,.2,1); flex: 1; overflow:hidden; white-space: nowrap; }
+  #dots { width: 100%; height: 340px; display:block; }
+
+  .sim { display: grid; grid-template-columns: 320px 1fr; gap: 28px; }
+  @media (max-width: 860px) { .sim { grid-template-columns: 1fr; } }
+  .ctrl label { display:block; font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--mute); margin: 20px 0 8px; }
+  .ctrl .val { font-family: var(--display); font-size: 2.4rem; font-weight: 800; }
+  .runway { font-family: var(--display); font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 900; color: var(--accent); line-height: 1; }
+
+  .msi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .msi .card { padding: 20px; } .msi h3 { font-size: .95rem; overflow-wrap: anywhere; }
+  .msi .ic { width: 42px; height: 42px; border: 1px solid var(--accent); display:grid; place-items:center; font-family: var(--display); color: var(--accent); margin-bottom: 14px; }
+
+  #net { width: 100%; height: auto; }
+  #net text { font-family: var(--mono); fill: #dfe; font-size: 13px; }
+  #net .n circle { fill: #071318; stroke: #00f0ff55; stroke-width: 1.5; transition: all .3s; }
+  #net .n.hit circle { fill: #00f0ff; stroke: #00f0ff; }
+  #net .n.hit text { fill: #000; }
+  #net .n { cursor: pointer; }
+  .honest { border: 1px dashed #ff007f; padding: 20px 24px; color: #ffd0e5; }
+  .mono-eq { font-family: var(--mono); background: #071016; border: 1px solid #12323a; padding: 14px 18px; display:inline-block; color: #bff; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="kbar"><a href="/">← kartikeyasingh.in</a><span class="mute">THESIS 02 / TOKENISATION</span><a href="https://dx.doi.org/10.2139/ssrn.7258559" target="_blank" rel="noopener">SSRN ↗</a></div>
+
+<header class="hero">
+  <canvas id="field"></canvas>
+  <div class="wrap">
+    <div class="eyebrow rv">Thesis · SSRN 7258559 · ~3,000 downloads</div>
+    <h1 class="rv d1">MARKETS<br><span class="outline">REWRITTEN</span></h1>
+    <p class="lede rv d2">Tokenised velocity in a thin market. What happens when you speed up ownership and liquidity in a market that is already near its limits? That market is India.</p>
+    <p class="small mute rv d3">↓ The particles are ~5,000 listed firms. Watch where the trading goes.</p>
+  </div>
+</header>
+
+<section><div class="wrap">
+  <p class="thesis rv">Tokenisation doesn't change <span class="strike">what an asset is</span> or <span class="strike">what it's worth</span>.<br>It changes <em>how fast ownership and liquidity move.</em></p>
+</div></section>
+
+<!-- CONCENTRATION -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow rv">01 · Large in aggregate, narrow in function</div>
+  <h2 class="rv">5,000 listed companies.<br><span class="outline">About 100 really trade.</span></h2>
+  <p class="lede rv">About 100 large caps carry most of India's trading. Past roughly 250 names, depth falls away, and more than 4,000 firms are thinly traded. The headline market cap looks deep. Liquidity actually sits in a narrow band.</p>
+  <div class="card rv" style="margin-top:30px">
+    <canvas id="dots"></canvas>
+    <div class="tiers" id="tiers">
+      <div style="background:#00f0ff">CORE ~100</div>
+      <div style="background:#0a8a96;color:#dff">MID ~150</div>
+      <div style="background:#13262b;color:#7aa">THIN TAIL 4,000+</div>
+    </div>
+    <div class="small mute">Bars scale to the number of firms in each tier. Dot size gives a rough sense of trading activity (stylised).</div>
+  </div>
+</div></section>
+
+<!-- LCI -->
+<section><div class="wrap">
+  <div class="eyebrow rv">02 · The Liquidity Concentration Index</div>
+  <h2 class="rv">The core is getting heavier.</h2>
+  <div class="grid g2" style="margin-top:20px;align-items:center">
+    <div class="rv">
+      <p>The LCI measures how much NSE turnover sits in the top 100 stocks, with the ranking recalculated every year. On the thesis's 0–1 scale it rose from:</p>
+      <div style="display:flex;gap:30px;align-items:baseline;margin:20px 0">
+        <div class="stat"><div class="n" data-count="0.28" data-dec="2"></div><div class="l">2010</div></div>
+        <div style="font-size:2rem;color:var(--accent)">→</div>
+        <div class="stat"><div class="n" data-count="0.43" data-dec="2"></div><div class="l">2024</div></div>
+      </div>
+      <p class="mute">Up <b style="color:var(--ink)">54%</b> in 14 years. Each year a bigger share of trading drains from the tail into the core.</p>
+    </div>
+    <div class="card rv d1"><div id="lci"></div><div class="small mute">Only the published endpoints are plotted. The yearly series is in the paper (Figure 6).</div></div>
+  </div>
+</div></section>
+
+<!-- MSI -->
+<section><div class="wrap">
+  <div class="eyebrow rv">03 · The Market Saturation Index</div>
+  <h2 class="rv">How close is the ceiling?</h2>
+  <p class="lede rv">A composite of five signals estimating how near the market sits to its historical absorptive limit: the point where new money stops finding new depth and only pushes prices up.</p>
+  <div class="msi" style="margin-top:30px">
+    <div class="card rv"><div class="ic">P/E</div><h3>P/E deviation</h3><p class="small mute">Valuations relative to their own history. Stretched multiples mean less room to absorb.</p></div>
+    <div class="card rv d1"><div class="ic">%</div><h3>Market cap / GDP</h3><p class="small mute">How large the listed market is relative to the economy underneath it.</p></div>
+    <div class="card rv d2"><div class="ic">FII</div><h3>FII concentration</h3><p class="small mute">Foreign ownership packed into the same few names that can leave together.</p></div>
+    <div class="card rv d3"><div class="ic">OI</div><h3>Derivatives OI</h3><p class="small mute">Open interest relative to cash markets. Leverage built on top of thin depth.</p></div>
+    <div class="card rv"><div class="ic">₹</div><h3>MF cash levels</h3><p class="small mute">Dry powder at mutual funds. Low cash means the buyers are already fully in.</p></div>
+  </div>
+</div></section>
+
+<!-- SIMULATOR -->
+<section><div class="wrap">
+  <div class="eyebrow rv">04 · Interactive · The tokenisation-accelerated model</div>
+  <h2 class="rv">Speed up the market.<br><span class="outline">Watch the runway shrink.</span></h2>
+  <p class="lede rv">The thesis models saturation as a drift-diffusion process heading toward a ceiling. Tokenisation multiplies the velocity, so the drift gets stronger. At full scale it's about 1.5×, which compresses roughly nine years of runway into six.</p>
+  <div class="sim card rv" style="margin-top:30px">
+    <div class="ctrl">
+      <label>Velocity multiplier (tokenisation)</label>
+      <div class="val" id="vV">1.50×</div>
+      <input type="range" id="v" min="1" max="3" step="0.05" value="1.5">
+      <label>Market noise (σ)</label>
+      <div class="val" id="sV" style="font-size:1.6rem">0.10</div>
+      <input type="range" id="s" min="0.02" max="0.25" step="0.01" value="0.10">
+      <label>Runway to ceiling (9 ÷ velocity)</label>
+      <div class="runway"><span id="rw">6.0</span><span style="font-size:.35em;color:var(--mute)"> yrs</span></div>
+      <div class="small mute" style="margin-top:8px">Baseline (no tokenisation): <b style="color:var(--ink)">9.0 yrs</b></div>
+      <div style="margin-top:20px"><button class="btn" id="rerun">Re-simulate paths</button></div>
+    </div>
+    <div>
+      <div id="paths"></div>
+      <div class="legend"><span><i style="background:#3a4a50"></i>Baseline path (1.0×)</span><span><i style="background:var(--accent)"></i>Tokenised paths</span><span><i style="background:#ff007f"></i>Absorptive ceiling</span></div>
+      <h3 style="margin-top:26px">When do the paths hit the ceiling?</h3>
+      <div id="hits"></div>
+    </div>
+  </div>
+  <p class="small mute rv" style="margin-top:14px">This is an illustration of the mechanism. Drift is calibrated so the baseline reaches the ceiling in about 9 years, and runway scales as 9 ÷ velocity: dS = (μ·v) dt + σ dW, starting at today's saturation. The paper's own estimation is the authority for the 1.5× and 9→6 figures.</p>
+</div></section>
+
+<!-- NBFC -->
+<section><div class="wrap">
+  <div class="eyebrow rv">05 · Transmission</div>
+  <h2 class="rv">Where the shock travels:<br><span class="outline">NBFCs.</span></h2>
+  <p class="lede rv">Non-bank finance companies sit underneath real estate, government bonds, private credit and SME receivables all at once. Tokenise those assets and the NBFCs carry a velocity shock from one into all the others. Click a node to send a shock.</p>
+  <div class="card rv" style="margin-top:30px"><svg id="net" viewBox="0 0 1000 440"></svg></div>
+</div></section>
+
+<!-- HONESTY + NEXT -->
+<section><div class="wrap">
+  <div class="grid g2">
+    <div class="rv">
+      <div class="eyebrow">Where it could be wrong</div>
+      <div class="honest">Both indices are my own, and neither has been independently validated. Concentration and depth are related but not the same thing. A measure built on daily data may not carry all the weight I've put on it. And if concentration is what tokenised systems tend toward (as work on DeFi centralisation suggests), the 1.5× estimate may be conservative for the wrong reason.</div>
+    </div>
+    <div class="rv d1">
+      <div class="eyebrow">What's next · Is concentration priced?</div>
+      <p>A follow-up note applies Amihud (2002) to NSE stocks from 2010 to 2024. Monthly Fama–MacBeth regressions test three stock-level versions of the LCI against ILLIQ, size, beta, momentum and volatility:</p>
+      <div class="mono-eq">TSHARE · stock's log share of turnover<br>TAIL &nbsp;&nbsp;· 1 if ranked below 250<br>β<sub>LCI</sub> &nbsp;· return sensitivity to LCI shocks</div>
+      <p class="small mute" style="margin-top:12px">If concentration is priced beyond ILLIQ, the LCI gains empirical standing. If it isn't, concentration is fully explained by price impact, which is also useful for the policy chapter. The "Distribution Reserve" in Law 2 is triggered by the LCI.</p>
+    </div>
+  </div>
+  <p style="margin-top:50px" class="rv"><a class="btn" href="https://dx.doi.org/10.2139/ssrn.7258559" target="_blank" rel="noopener">Read the paper on SSRN ↗</a> <a class="btn" href="/p/what-didnt-work/">Next thesis: What Didn't Work →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap">Markets Rewritten · Kartikeya Singh · Data: NSE bhavcopy, CMIE Prowess, RBI DBIE. <a href="/">← back to all work</a></div></footer>
+
+<script src="/_kit/kit.js"></script>
+<script>
+K.init();
+const C = "#00f0ff", P = "#ff007f";
+
+/* ---- hero particle field: firms drifting, turnover concentrating into the core ---- */
+(function () {
+  const cv = K.$("#field"), ctx = cv.getContext("2d"); let W, H, parts = [];
+  const N = innerWidth < 700 ? 1400 : 3200;
+  function rs() { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; }
+  rs(); addEventListener("resize", rs);
+  for (let i = 0; i < N; i++) {
+    const rank = i / N, core = rank < 0.02, mid = rank < 0.05;
+    parts.push({ a: Math.random() * 6.283, r: core ? 0.06 + Math.random() * 0.08 : mid ? 0.16 + Math.random() * 0.1 : 0.28 + Math.random() * 0.5,
+      sp: (core ? 0.006 : mid ? 0.003 : 0.0009) * (Math.random() + 0.5), sz: core ? 2.6 : mid ? 1.6 : 0.9, c: core ? C : mid ? "#0a9aa6" : "#1d3a40" });
+  }
+  let t = 0;
+  (function frame() {
+    t++; ctx.fillStyle = "rgba(3,7,10,.25)"; ctx.fillRect(0, 0, W, H);
+    const cx = W * 0.72, cy = H * 0.5, R = Math.min(W, H) * 0.75;
+    for (const p of parts) {
+      p.a += p.sp; const x = cx + Math.cos(p.a) * p.r * R, y = cy + Math.sin(p.a) * p.r * R * 0.55;
+      ctx.fillStyle = p.c; ctx.fillRect(x, y, p.sz * devicePixelRatio, p.sz * devicePixelRatio);
+    }
+    // turnover streaks flowing from tail to core
+    for (let k = 0; k < 6; k++) {
+      const a = (t * 0.01 + k) * 1.7, r0 = 0.75 - ((t * 0.004 + k * 0.17) % 0.7);
+      ctx.fillStyle = C; ctx.globalAlpha = 0.8; ctx.fillRect(cx + Math.cos(a) * r0 * R, cy + Math.sin(a) * r0 * R * 0.55, 3 * devicePixelRatio, 3 * devicePixelRatio); ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  })();
+})();
+
+/* ---- firm dot field (stylised) + tiers ---- */
+(function () {
+  const cv = K.$("#dots"), ctx = cv.getContext("2d");
+  function draw(prog) {
+    const W = cv.width = cv.offsetWidth * devicePixelRatio, H = cv.height = cv.offsetHeight * devicePixelRatio;
+    ctx.clearRect(0, 0, W, H);
+    const n = 5000, cols = Math.floor(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols), dx = W / cols, dy = H / rows;
+    const shown = Math.floor(n * prog);
+    for (let i = 0; i < shown; i++) {
+      const r = i < 100 ? 1 : i < 250 ? 0.35 : 0.06 * Math.exp(-(i - 250) / 1500) + 0.02;
+      const x = (i % cols) * dx + dx / 2, y = Math.floor(i / cols) * dy + dy / 2;
+      ctx.fillStyle = i < 100 ? C : i < 250 ? "#0a9aa6" : "#2a4a52";
+      const s = Math.max(1, Math.sqrt(r) * Math.min(dx, dy) * 0.95);
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+  }
+  K.onView(cv, () => {
+    const t0 = performance.now();
+    (function a(t) { const k = Math.min(1, (t - t0) / 1800); draw(k); if (k < 1) requestAnimationFrame(a); })(t0);
+    const d = K.$$("#tiers div"); setTimeout(() => { d[0].style.flex = "100"; d[1].style.flex = "150"; d[2].style.flex = "4750"; d[0].style.minWidth = "70px"; d[1].style.minWidth = "70px"; }, 300);
+  });
+  addEventListener("resize", () => draw(1));
+})();
+
+/* ---- LCI endpoints ---- */
+K.line(K.$("#lci"), { h: 260, series: [{ name: "LCI", color: C, x: [2010, 2024], y: [0.28, 0.43], dots: true, width: 3, area: true, areaBase: 0.2 }], xFmt: (v) => v, xTicks: [2010, 2014, 2018, 2022, 2024], yMin: 0.2, yMax: 0.5, yFmt: (v) => v.toFixed(2) });
+
+/* ---- drift-diffusion simulator ---- */
+(function () {
+  const S0 = 0.55, CEIL = 1.0, T = 12, dt = 1 / 52, BASE_YRS = 9;
+  const mu0 = (CEIL - S0) / BASE_YRS; // baseline drift: hits ceiling in ~9y
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283 * v); };
+  const steps = Math.round(T / dt), tx = Array.from({ length: steps + 1 }, (_, i) => +(i * dt).toFixed(3));
+  function path(v, sig) { let s = S0; const y = [s]; let hit = null; for (let i = 1; i <= steps; i++) { if (hit == null) { s += mu0 * v * dt + sig * Math.sqrt(dt) * gauss() * 0.5; if (s >= CEIL) { s = CEIL; hit = i * dt; } } y.push(hit != null ? CEIL : s); } return { y, hit }; }
+  const chart = K.line(K.$("#paths"), { h: 340, lazy: false, series: [{ x: [0], y: [S0], color: C }], xMin: 0, xMax: T, yMin: 0.4, yMax: 1.05, xFmt: (v) => v + "y", yFmt: (v) => v.toFixed(1), hover: false });
+  const hits = K.bars(K.$("#hits"), { h: 200, labels: ["0-3", "3-5", "5-7", "7-9", "9-11", "11+"], groups: [{ name: "paths", color: C, values: [0, 0, 0, 0, 0, 0] }], yFmt: (v) => v, values: true });
+  function run() {
+    const v = +K.$("#v").value, sig = +K.$("#s").value;
+    K.$("#vV").textContent = v.toFixed(2) + "×"; K.$("#sV").textContent = sig.toFixed(2); K.$("#rw").textContent = (BASE_YRS / v).toFixed(1);
+    seed = 7 + Math.round(v * 100) + Math.round(sig * 1000);
+    const series = []; const hs = [0, 0, 0, 0, 0, 0];
+    const base = path(1, 0); series.push({ name: "Baseline", x: tx, y: base.y, color: "#3a4a50", width: 2.5, dash: "6 5" });
+    for (let k = 0; k < 24; k++) { const p = path(v, sig); series.push({ x: tx, y: p.y, color: C, width: 1 }); const h = p.hit ?? 99; hs[h < 3 ? 0 : h < 5 ? 1 : h < 7 ? 2 : h < 9 ? 3 : h < 11 ? 4 : 5]++; }
+    chart.update(series, false);
+    const svg = chart.svg; K.el("line", { x1: chart.X(0), x2: chart.X(T), y1: chart.Y(CEIL), y2: chart.Y(CEIL), stroke: P, "stroke-width": 2 }, svg);
+    const t = K.el("text", { x: chart.X(0.2), y: chart.Y(CEIL) - 8, fill: P, "font-size": 12, "font-family": "JetBrains Mono" }, svg); t.textContent = "ABSORPTIVE CEILING";
+    [[BASE_YRS, "#5a6a70", "9y baseline"], [BASE_YRS / v, C, (BASE_YRS / v).toFixed(1) + "y tokenised"]].forEach(([x, c, l], i) => { if (x > T) return; K.el("line", { x1: chart.X(x), x2: chart.X(x), y1: chart.Y(0.4), y2: chart.Y(CEIL), stroke: c, "stroke-dasharray": "4 4" }, svg); const tt = K.el("text", { x: chart.X(x) + 5, y: chart.Y(0.45) - i * 16, fill: c, "font-size": 12, "font-family": "JetBrains Mono" }, svg); tt.textContent = l; });
+    hits.update([{ name: "paths", color: C, values: hs }]);
+  }
+  K.$("#v").oninput = K.$("#s").oninput = run; K.$("#rerun").onclick = () => { seed += 99; run(); };
+  K.onView(K.$("#paths"), run);
+})();
+
+/* ---- NBFC transmission network ---- */
+(function () {
+  const svg = K.$("#net");
+  const N = { tok: [120, 220, "TOKENISATION", 70], nbfc: [480, 220, "NBFCs", 70], re: [830, 60, "REAL ESTATE", 58], gb: [870, 175, "GOVT BONDS", 58], pc: [870, 290, "PRIVATE CREDIT", 58], sme: [830, 395, "SME RECEIVABLES", 58], eq: [480, 400, "EQUITY CORE", 52] };
+  const E = [["tok", "nbfc"], ["nbfc", "re"], ["nbfc", "gb"], ["nbfc", "pc"], ["nbfc", "sme"], ["tok", "eq"], ["eq", "nbfc"], ["re", "gb"], ["pc", "sme"]];
+  const paths = {};
+  E.forEach(([a, b]) => { const [x1, y1] = N[a], [x2, y2] = N[b]; paths[a + b] = K.el("path", { d: `M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 - 30} ${x2},${y2}`, stroke: "#00f0ff33", "stroke-width": 2, fill: "none" }, svg); });
+  const g = {};
+  Object.entries(N).forEach(([k, [x, y, l, r]]) => { const n = K.el("g", { class: "n" }, svg); K.el("circle", { cx: x, cy: y, r }, n); const t = K.el("text", { x, y: y + 4, "text-anchor": "middle" }, n); t.textContent = l; n.onclick = () => shock(k); g[k] = n; });
+  function pulse(a, b, delay) {
+    const p = paths[a + b] || paths[b + a]; if (!p) return; const L = p.getTotalLength(), rev = !paths[a + b];
+    setTimeout(() => {
+      const c = K.el("circle", { r: 6, fill: "#00f0ff" }, svg); const t0 = performance.now();
+      (function f(t) { const k = Math.min(1, (t - t0) / 900), pt = p.getPointAtLength((rev ? 1 - k : k) * L); c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); if (k < 1) requestAnimationFrame(f); else { c.remove(); g[b].classList.add("hit"); setTimeout(() => g[b].classList.remove("hit"), 700); } })(t0);
+    }, delay);
+  }
+  function shock(start) {
+    const seen = new Set([start]); let frontier = [start], d = 0; g[start].classList.add("hit"); setTimeout(() => g[start].classList.remove("hit"), 700);
+    while (frontier.length) { const nx = []; frontier.forEach((a) => E.forEach(([x, y]) => { const b = x === a ? y : y === a ? x : null; if (b && !seen.has(b)) { seen.add(b); nx.push(b); pulse(a, b, d * 900); } })); frontier = nx; d++; }
+  }
+  K.onView(svg, () => shock("tok"));
+  setInterval(() => shock("tok"), 7000);
+})();
+</script>
+<script src="/_kit/track.js" defer></script>
+</body>
+</html>

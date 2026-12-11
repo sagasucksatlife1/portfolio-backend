@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Didn't Work: An Autopsy of 34 Systematic Strategies · Kartikeya Singh</title>
+<meta name="description" content="Interactive edition of What Didn't Work: 34 systematic trading strategies, why each failed, and how to fix them.">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  :root { --accent: #e8ff00; }
+  .hero { min-height: 100vh; display: grid; align-items: center; padding-top: 70px; }
+  .big34 { font-family: var(--display); font-weight: 900; font-size: clamp(9rem, 30vw, 26rem); line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--accent); letter-spacing: -.05em; }
+  .graves { display: grid; grid-template-columns: repeat(17, 1fr); gap: 6px; margin-top: 30px; max-width: 760px; }
+  .grave { aspect-ratio: 3/4; border: 1px solid #333; border-radius: 40% 40% 0 0; display: grid; place-items: center; font-size: 10px; color: #666; transform: translateY(20px); opacity: 0; transition: all .5s cubic-bezier(.3,1.5,.5,1); cursor: pointer; }
+  .grave.up { transform: none; opacity: 1; }
+  .grave:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 600px) { .graves { grid-template-columns: repeat(9, 1fr); } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .chips .btn { font-size: 11px; padding: 7px 11px; }
+  .chips .btn i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; vertical-align: 0; }
+  .detail { min-height: 150px; border-left: 3px solid var(--accent); padding: 4px 22px; }
+  .detail h3 { margin-top: 6px; }
+  .kv { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 10px; }
+  .kv div b { display: block; font-family: var(--display); font-size: 1.6rem; }
+  .kv div span { font-size: 11px; color: var(--mute); letter-spacing: .15em; text-transform: uppercase; }
+
+  .gates { display: grid; grid-template-columns: 330px 1fr; gap: 28px; }
+  @media (max-width: 860px) { .gates { grid-template-columns: 1fr; } }
+  .gate { margin-bottom: 16px; }
+  .gate label { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+  .gate label b { color: var(--ink); }
+  .passcount { font-family: var(--display); font-size: 4rem; font-weight: 900; color: var(--accent); line-height: 1; }
+
+  .lab { display: grid; grid-template-columns: 300px 1fr; gap: 28px; }
+  @media (max-width: 860px) { .lab { grid-template-columns: 1fr; } }
+  .sr { font-family: var(--display); font-size: 2.6rem; font-weight: 900; line-height: 1; }
+  .toggle { display: flex; gap: 0; margin: 12px 0; }
+  .toggle .btn { flex: 1; text-align: center; }
+
+  .pat { border-top: 1px solid #222; padding: 22px 0; display: grid; grid-template-columns: 60px 1fr 120px; gap: 18px; align-items: start; }
+  .pat .no { font-family: var(--display); font-size: 1.8rem; font-weight: 800; }
+  .pat .cnt { text-align: right; font-family: var(--display); font-size: 2rem; }
+  .pat .bar { height: 4px; margin-top: 10px; transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+  .in .pat .bar, .pat.in .bar { transform: scaleX(1); }
+  .lesson { counter-increment: l; padding: 20px 0 20px 70px; border-top: 1px solid #1c1c1c; position: relative; }
+  .lesson::before { content: counter(l, decimal-leading-zero); position: absolute; left: 0; top: 18px; font-family: var(--display); font-size: 1.6rem; color: var(--accent); }
+  .lesson h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .lesson p { color: #aaa; margin: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="kbar"><a href="/">← kartikeyasingh.in</a><span class="mute">THESIS 03 / AUTOPSY</span><a href="#lessons">11 lessons ↓</a></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow rv">Thesis · December 2026 · SSRN 7788018</div>
+  <div class="big34 rv d1">34</div>
+  <h1 class="rv d2" style="font-size:clamp(2rem,5vw,4rem)">strategies that <span style="color:var(--accent)">didn't work.</span></h1>
+  <p class="lede rv d3">Most trading research only shows what worked. This is the other pile: 34 strategies rebuilt from their own descriptions and tested on real daily prices with the same costs and gates. For each one: what it tried, why it broke, and how to fix it.</p>
+  <div class="graves" id="graves"></div>
+  <p class="small mute" style="margin-top:12px">One headstone per strategy. Hover for its name and cause of death.</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="grid g4">
+    <div class="card stat rv"><div class="n" data-count="16"></div><div class="l">From a hand-built program, Jun–Aug 2026</div></div>
+    <div class="card stat rv d1"><div class="n" data-count="18"></div><div class="l">From NEXUS agents (87 lineages → 25 ideas)</div></div>
+    <div class="card stat rv d2"><div class="n" data-count="5" data-suf="bp"></div><div class="l">Cost per unit of turnover, every test</div></div>
+    <div class="card stat rv d3"><div class="n" data-count="0"></div><div class="l">Passed every gate under default assumptions</div></div>
+  </div>
+</div></section>
+
+<!-- SCATTER -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow rv">Results at a glance · Interactive</div>
+  <h2 class="rv">Every strategy, research vs holdout.</h2>
+  <p class="lede rv">Research window 2010–2021, holdout 2022 onward, Sharpe after costs. The shaded box is the first two gates: research Sharpe ≥ 0.6 and a positive holdout. One strategy gets in, then fails the deflated-Sharpe and ablation tests. Filter by cause of death and click any dot.</p>
+  <div class="chips rv" id="chips"></div>
+  <div class="card rv"><div id="scatter"></div></div>
+  <div class="detail rv" id="detail" style="margin-top:22px"></div>
+</div></section>
+
+<!-- GATES -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Interactive · Be the referee</div>
+  <h2 class="rv">Loosen the gates.<br><span class="outline">See what sneaks through.</span></h2>
+  <p class="lede rv">These are the thesis's own pass/fail rules. Relax them and watch how fast bad strategies start to look good. That's the whole argument for setting the bar before you look.</p>
+  <div class="gates card rv" style="margin-top:30px">
+    <div>
+      <div class="gate"><label>Min research Sharpe <b id="g1v">0.60</b></label><input type="range" id="g1" min="-0.5" max="1" step="0.05" value="0.6"></div>
+      <div class="gate"><label>Min holdout Sharpe <b id="g2v">0.00</b></label><input type="range" id="g2" min="-1" max="1" step="0.05" value="0"></div>
+      <div class="gate"><label>Max drawdown allowed <b id="g3v">35%</b></label><input type="range" id="g3" min="5" max="80" step="1" value="35"></div>
+      <div style="margin-top:24px" class="small mute">Strategies passing</div>
+      <div class="passcount" id="pc">1</div>
+      <div class="small mute" id="pcn"></div>
+      <p class="small mute" style="margin-top:14px">Not modelled here: deflated Sharpe ≥ 0.5 at 103 trials, working in both halves of the research window, and beating its own market exposure. With those, even the one survivor falls.</p>
+    </div>
+    <div id="gatechart"></div>
+  </div>
+</div></section>
+
+<!-- LOOKAHEAD LAB -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Chapter 4 · Live demo · The filter saw the future</div>
+  <h2 class="rv">0.46 → 1.98<br><span class="outline">without one honest trade.</span></h2>
+  <p class="lede rv">A centred smoothing filter averages prices from both sides of today, including tomorrow's. In the thesis it lifted one strategy's Sharpe from 0.46 to 1.98 and passed every test except the one built to catch it. Here it is running live on a pure random walk, where no strategy should make money.</p>
+  <div class="lab card rv" style="margin-top:30px">
+    <div>
+      <div class="toggle"><button class="btn on" id="tC">Centred (cheats)</button><button class="btn" id="tT">Trailing (honest)</button></div>
+      <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">Filter window: <b id="winV" style="color:var(--ink)">21</b> days</label>
+      <input type="range" id="win" min="5" max="61" step="2" value="21">
+      <div style="margin-top:26px" class="small mute">Sharpe on a random walk</div>
+      <div class="sr" id="srC" style="color:var(--accent)">–</div>
+      <div class="small mute" style="margin-top:4px">centred filter</div>
+      <div class="sr" id="srT" style="margin-top:14px;color:#888">–</div>
+      <div class="small mute" style="margin-top:4px">trailing filter</div>
+      <p style="margin-top:18px"><button class="btn" id="newwalk">New random walk</button></p>
+      <p class="small mute">The fix is the truncation test: cut the data at day t and recompute. If the signal at day t changes, it used the future. It catches this in seconds.</p>
+    </div>
+    <div>
+      <div id="walk"></div>
+      <div class="legend"><span><i style="background:#666"></i>Random-walk price</span><span><i style="background:var(--accent)"></i>Filter</span></div>
+      <div id="eqs" style="margin-top:10px"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Centred-filter strategy</span><span><i style="background:#888"></i>Trailing-filter strategy</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PATTERNS -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Seven ways to fail</div>
+  <h2 class="rv">Different fields.<br><span class="outline">Same mistakes.</span></h2>
+  <div id="patterns" style="margin-top:30px"></div>
+</div></section>
+
+<!-- AUTOMATION -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Automated research</div>
+  <h2 class="rv">316 agent-written versions.<br><span class="outline">6 produced valid positions.</span></h2>
+  <p class="lede rv">Every NEXUS version was re-run exactly as written. Most automated research fails at the code, before the idea is ever tested.</p>
+  <div class="card rv" style="margin-top:30px"><div id="code"></div></div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card rv"><h3>Two near-misses</h3><p class="mute small">With zero costs, <b style="color:var(--ink)">causal curvature</b> passes, but it trades about 59× its capital a year. With 41 assumed trials instead of 103, <b style="color:var(--ink)">correlation-regime diversification</b> passes, but its regime switch makes its own portfolio worse.</p></div>
+    <div class="card rv d1"><h3>The best idea any agent had</h3><p class="mute small">A correlation-regime switch with a Sharpe of <b style="color:var(--ink)">0.67</b>. It did worse than simply holding its own calm-market portfolio all the time. The clever part was costing money.</p></div>
+  </div>
+</div></section>
+
+<!-- LESSONS -->
+<section id="lessons"><div class="wrap">
+  <div class="eyebrow rv">Chapter 38</div>
+  <h2 class="rv">What thirty-four failures teach.</h2>
+  <div style="counter-reset:l;margin-top:30px" id="lessonList"></div>
+  <p class="quote rv" style="font-family:var(--display);font-size:clamp(1.2rem,2.4vw,1.8rem);margin-top:50px;max-width:900px">Every failure here was visible in advance with a specific, cheap test. None needed new mathematics, just discipline.</p>
+  <p style="margin-top:40px" class="rv"><a class="btn" href="/p/strategies/">See the strategies that did pass →</a> <a class="btn" href="/p/rl-trading/">RL for trading →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap">What Didn't Work · Kartikeya Singh · All figures from the thesis's re-implementation: daily prices 2010–Dec 2025 (stocks) / Nov 2026 (ETFs), 5bp costs, 103 assumed trials. <a href="/">← back to all work</a></div></footer>
+
+<script src="/_kit/kit.js"></script>
+<script>
+K.init();
+const PAT = {
+  "used future data": { c: "#ff007f", n: "The filter saw the future", d: "A calculation quietly used prices from after the trade date." },
+  "edge lost in portfolio": { c: "#ff8a00", n: "An edge that did not survive the portfolio", d: "A real forecast that disappeared once it was sized, costed and benchmarked." },
+  "wrong direction": { c: "#ff3b3b", n: "Betting against the evidence", d: "Traded in the opposite direction to what published research finds." },
+  "no forecast power": { c: "#8a8aff", n: "Noise mistaken for signal", d: "Mathematical structure (entropy, Hurst, OU, CUSUM) that daily prices don't have." },
+  "spread not stationary": { c: "#00f0ff", n: "A good story is not a stationary spread", d: "Pairs built on economic stories rather than mechanical arbitrage links." },
+  "costs exceed edge": { c: "#3dff8f", n: "Death by trading costs", d: "Real edges, smaller than the cost of trading them." },
+  "borrowed returns": { c: "#e8ff00", n: "Borrowed returns", d: "Profits that came from one stock, one decade, or plain market beta." },
+};
+const D = [
+ [4,"Curvature of the Price Path","August",.47,.50,-9,"used future data"],[5,"Hilbert Transform Cycle Phase","August",.18,.30,-36,"used future data"],
+ [6,"Regime-Gated Mean Reversion (\"Q3\")","August",-.59,-.29,-73,"edge lost in portfolio"],[7,"Capitulation Reversal: Buying Panic Lows","August",.54,.89,-30,"edge lost in portfolio"],[8,"Hurst × Volatility Regime Matrix","August",-.42,-1.04,-11,"edge lost in portfolio"],
+ [9,"Disposition Effect: Shorting Distribution Highs","August",-.92,-.82,-45,"wrong direction"],[10,"Short-Horizon (20-Day) TS Momentum","August",-.22,-.31,-43,"wrong direction"],[11,"Long-Short Cross-Sectional Reversion","August",-.18,-.36,-42,"wrong direction"],
+ [12,"Short Near-High Lottery Stocks","NEXUS M11",-.35,-.95,-28,"wrong direction"],[13,"Short Lottery Stocks, Smooth Momentum","NEXUS M11",-.64,-.82,-45,"wrong direction"],[14,"Short the 52-Week High","NEXUS M11",-.05,0,-29,"wrong direction"],[15,"Long Smooth Momentum, Short Lottery","NEXUS M11",-.12,-.74,-26,"wrong direction"],
+ [16,"Shannon Entropy Regime Transitions","August",-1.46,-.49,-38,"no forecast power"],[17,"CUSUM Change-Point Breakouts","August",-.53,-.77,-39,"no forecast power"],[18,"Ornstein-Uhlenbeck Mean Reversion","August",-.49,-1.04,-41,"no forecast power"],[19,"Typical-Price Fair-Value Spread","August",-.58,-1.17,-25,"no forecast power"],
+ [20,"Garman-Klass Volatility Regime Switch","August",-.01,.33,-21,"no forecast power"],[21,"Three-Feature Orthogonal Ensemble","August",-.33,-.82,-9,"no forecast power"],[22,"Volatility Spike Fade","August",.02,.01,-22,"no forecast power"],[23,"Rare-Event (3σ) Spike Following","August",.11,.05,-3,"no forecast power"],
+ [24,"Energy & Industrials vs Financials & Staples","NEXUS M6",-.47,-.15,-16,"spread not stationary"],[25,"Financials & Staples vs Banks","NEXUS M6",-.60,-.67,-35,"spread not stationary"],[26,"Oil Producers & Gold Miners vs Banks","NEXUS M6",-.18,-.62,-30,"spread not stationary"],[27,"Financials & Staples vs Semiconductors","NEXUS M6",.03,.06,-18,"spread not stationary"],[28,"Gold Miners vs Gold","NEXUS M6",-.29,.31,-33,"spread not stationary"],
+ [29,"Lead-Lag Network","NEXUS M10",-.23,-.67,-31,"costs exceed edge"],[30,"Sector Leaders to Followers","NEXUS M10",-.64,-.86,-45,"costs exceed edge"],
+ [31,"Volatility, Risk & Trend Quality Ensemble","NEXUS M8",-.09,.80,-22,"borrowed returns"],[32,"Reversal, Volatility & Risk Ensemble","NEXUS M8",-.14,.81,-33,"borrowed returns"],[33,"Momentum, Drawdown & Risk Ensemble","NEXUS M8",.12,.87,-27,"borrowed returns"],[34,"Momentum, Volatility & Risk Ensemble","NEXUS M8",.10,.76,-30,"borrowed returns"],
+ [35,"Correlation Regime: Diversify or Retreat","NEXUS M9",.67,.51,-25,"borrowed returns"],[36,"Correlation Regime: Contrarian in Stress","NEXUS M9",.59,.71,-19,"borrowed returns"],[37,"Correlation Regime: Momentum or Defence","NEXUS M9",.56,.72,-18,"borrowed returns"],
+].map(([ch,name,src,r,h,dd,why])=>({ch,name,src,x:r,y:h,dd,why,color:PAT[why].c,r:7+Math.abs(dd)/8}));
+
+/* graves */
+(function(){ const g=K.$("#graves"); D.forEach((s,i)=>{ const d=document.createElement("div"); d.className="grave"; d.textContent="✝"; d.title=`${s.name} · ${s.why}`; d.style.borderColor=s.color+"55"; d.onclick=()=>{select(s);K.$("#scatter").scrollIntoView({behavior:"smooth",block:"center"});}; g.appendChild(d); }); K.onView(g,()=>K.$$(".grave",g).forEach((n,i)=>setTimeout(()=>n.classList.add("up"),i*45))); })();
+
+/* scatter + chips + detail */
+const sc = K.scatter(K.$("#scatter"), { points: D.concat([{ x: .91, y: .91, name: "US stock market (SPY), held passively", spy: true, color: "#fff", why: "", src: "", dd: 0 }]), x: [-1.6, 1.1], y: [-1.3, 1.1], xLabel: "RESEARCH SHARPE (2010–21) →", yLabel: "HOLDOUT SHARPE (2022+) →",
+  region: { x0: .6, y0: 0, color: "#e8ff00", label: "Gates 1+2" }, marker: (p) => p.spy,
+  tip: (p) => p.spy ? `<b>SPY held passively</b><br>Research Sharpe 0.91` : `<b>#${p.ch} ${p.name}</b><br><span style="color:${p.color}">${p.why}</span><br>Research ${p.x.toFixed(2)} · Holdout ${p.y.toFixed(2)} · DD ${p.dd}%`, onClick: select });
+function select(p){ K.$("#detail").innerHTML = `<div class="small" style="color:${p.color};letter-spacing:.2em;text-transform:uppercase">Chapter ${p.ch} · ${p.src} · ${PAT[p.why].n}</div><h3>${p.name}</h3><div class="kv"><div><b class="${p.x>=0?'pos':'neg'}">${p.x.toFixed(2)}</b><span>Research Sharpe</span></div><div><b class="${p.y>=0?'pos':'neg'}">${p.y.toFixed(2)}</b><span>Holdout Sharpe</span></div><div><b class="neg">${p.dd}%</b><span>Max drawdown</span></div></div><p class="mute small" style="margin-top:12px">Failed because: <b style="color:var(--ink)">${p.why}</b>. ${PAT[p.why].d}</p>`; }
+select(D.find(d=>d.ch===35));
+(function(){ const c=K.$("#chips"); const all=document.createElement("button"); all.className="btn on"; all.textContent="All 34"; c.appendChild(all);
+  const bs=[all]; Object.entries(PAT).forEach(([k,v])=>{ const b=document.createElement("button"); b.className="btn"; b.innerHTML=`<i style="background:${v.c}"></i>${k} (${D.filter(d=>d.why===k).length})`; b.onclick=()=>{bs.forEach(x=>x.classList.remove("on"));b.classList.add("on");sc.filter(p=>p.spy||p.why===k);}; c.appendChild(b); bs.push(b); });
+  all.onclick=()=>{bs.forEach(x=>x.classList.remove("on"));all.classList.add("on");sc.filter(()=>true);}; })();
+
+/* gates */
+(function(){
+  const sorted=D.slice().sort((a,b)=>b.x-a.x);
+  const bars=K.bars(K.$("#gatechart"),{h:420,m:{b:30},labels:sorted.map(d=>d.ch),groups:[{name:"Research Sharpe",color:"#555",values:sorted.map(d=>d.x)}],yFmt:v=>v.toFixed(1),vFmt:v=>v.toFixed(2),values:false,yMin:-1.6,yMax:1});
+  function run(){ const a=+K.$("#g1").value,b=+K.$("#g2").value,c=+K.$("#g3").value;
+    K.$("#g1v").textContent=a.toFixed(2);K.$("#g2v").textContent=b.toFixed(2);K.$("#g3v").textContent=c+"%";
+    const pass=d=>d.x>=a&&d.y>b-1e-9&&-d.dd<=c; const ok=D.filter(pass);
+    K.$("#pc").textContent=ok.length; K.$("#pcn").innerHTML=ok.slice(0,6).map(d=>"#"+d.ch+" "+d.name).join("<br>")+(ok.length>6?`<br>+${ok.length-6} more`:"");
+    bars.update([{name:"Research Sharpe",color:"#555",colorFn:(v,i)=>pass(sorted[i])?"#e8ff00":"#333",values:sorted.map(d=>d.x)}]); }
+  ["g1","g2","g3"].forEach(id=>K.$("#"+id).oninput=run); K.onView(K.$("#gatechart"),()=>setTimeout(run,1200));
+})();
+
+/* look-ahead lab on a random walk */
+(function(){
+  let seed=11, mode="C"; const N=756;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const g=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v);};
+  let px=[];
+  function walk(){ px=[100]; for(let i=1;i<N;i++) px.push(px[i-1]*Math.exp(0.012*g())); }
+  const filt=(w,centred)=>px.map((_,i)=>{ const h=Math.floor(w/2), a=centred?Math.max(0,i-h):Math.max(0,i-w+1), b=centred?Math.min(N-1,i+h):i; let s=0; for(let j=a;j<=b;j++)s+=px[j]; return s/(b-a+1); });
+  function strat(f){ // long if filter rising yesterday->today, hold next day (cost 5bp per flip)
+    const eq=[1]; let pos=0, r=[]; for(let i=1;i<N;i++){ const ret=px[i]/px[i-1]-1; const pnl=pos*ret; const np=f[i]>f[i-1]?1:-1; const cost=np!==pos?0.0005:0; pos=np; r.push(pnl-cost); eq.push(eq[i-1]*(1+pnl-cost)); }
+    const m=r.reduce((a,b)=>a+b,0)/r.length, sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length); return {eq, sr: m/sd*Math.sqrt(252)}; }
+  const days=Array.from({length:N},(_,i)=>i);
+  const wc=K.line(K.$("#walk"),{h:240,lazy:false,series:[{x:days,y:px.length?px:[0]}],xFmt:v=>"d"+v,yFmt:v=>v.toFixed(0),hover:false});
+  const ec=K.line(K.$("#eqs"),{h:240,lazy:false,series:[{x:[0],y:[1]}],xFmt:v=>"d"+v,yFmt:v=>v.toFixed(1)+"×",tipFmt:v=>v.toFixed(2)+"×"});
+  function run(anim){ const w=+K.$("#win").value; K.$("#winV").textContent=w;
+    const fc=filt(w,true), ft=filt(w,false), a=strat(fc), b=strat(ft);
+    K.$("#srC").textContent=a.sr.toFixed(2); K.$("#srT").textContent=b.sr.toFixed(2);
+    wc.update([{name:"Price",x:days,y:px,color:"#666",width:1.4},{name:"Filter",x:days,y:mode==="C"?fc:ft,color:"#e8ff00",width:2}],anim);
+    ec.update([{name:"Centred",x:days,y:a.eq,color:"#e8ff00",width:2.4},{name:"Trailing",x:days,y:b.eq,color:"#888",width:2}],anim); }
+  walk();
+  K.$("#win").oninput=()=>run(false); K.$("#newwalk").onclick=()=>{seed+=1234;walk();run(true);};
+  K.$("#tC").onclick=()=>{mode="C";K.$("#tC").classList.add("on");K.$("#tT").classList.remove("on");run(false);};
+  K.$("#tT").onclick=()=>{mode="T";K.$("#tT").classList.add("on");K.$("#tC").classList.remove("on");run(false);};
+  K.onView(K.$("#walk"),()=>run(true));
+})();
+
+/* patterns */
+(function(){ const box=K.$("#patterns"); const max=8; Object.entries(PAT).forEach(([k,v],i)=>{ const n=D.filter(d=>d.why===k).length; const d=document.createElement("div"); d.className="pat rv"; d.innerHTML=`<div class="no" style="color:${v.c}">0${i+1}</div><div><h3>${v.n}</h3><p class="mute small" style="margin:0">${v.d}</p><div class="bar" style="background:${v.c};width:${n/max*100}%"></div></div><div class="cnt" style="color:${v.c}">${n}</div>`; box.appendChild(d); }); K.reveal(); })();
+
+/* agent code funnel */
+K.bars(K.$("#code"),{h:300,labels:["Written","Crashed before positions","Rejected by sandbox","Valid positions"],groups:[{name:"Versions",color:"#e8ff00",colorFn:(v,i)=>["#e8ff00","#ff3b3b","#ff8a00","#3dff8f"][i],values:[316,294,16,6]}]});
+
+/* lessons */
+(function(){ const L=[["Run the look-ahead test before anything else.","One centred filter turned a Sharpe of 0.46 into 1.98 and passed every other check. The truncation test caught it in seconds."],["A forecast is not a profit.","The capitulation and Q3 signals both predicted something real. Neither made money once sized, costed and benchmarked."],["Compare with the same exposure held passively.","A strategy that is long the market part of the time looks good in a rising market."],["Read the literature for the sign before coding.","Four of seven Part III strategies shorted stocks that published research says tend to rise."],["Respect the horizon and the universe.","Momentum works over a year and reverses over a month. Lottery effects live in broad universes, not in 39 mega caps."],["Pairs need a mechanical link.","Five spreads built on economic stories drifted apart. Share classes, ETFs vs holdings and futures vs spot are tied by arbitrage."],["In-sample tests always look good.","The half-life filter passed spreads 89–98% of the time because it was measured on the data it was fitted to."],["Costs are part of the signal.","The lead-lag network had a real gross edge, but at 79× turnover a year it was paid away."],["A holdout that beats research is a warning.","Nine M8 blends jumped from a Sharpe of about 0 to 0.45–0.90. The profit came from NVIDIA and a high-beta tilt."],["Ablate the clever part.","The best agent idea did worse than its own calm-market sleeve held all the time."],["Most automated research fails at the code, not the idea.","294 of 316 versions crashed before producing positions. A pinned environment and a memory of past fixes come first."]];
+  const box=K.$("#lessonList"); L.forEach(([h,p])=>{ const d=document.createElement("div"); d.className="lesson rv"; d.innerHTML=`<h3>${h}</h3><p>${p}</p>`; box.appendChild(d); }); K.reveal(); })();
+</script>
+<script src="/_kit/track.js" defer></script>
+</body>
+</html>

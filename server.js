@@ -15,13 +15,34 @@ const { marked } = require("marked");
 const gh = require("./src/github");
 const { notebookPage, projectHubPage } = require("./src/notebook");
 const PROJECTS = require("./projects.config");
+const analytics = require("./src/analytics");
 
 const app = express();
 app.use(cors());
+app.set("trust proxy", true); // Render sits behind a proxy: needed for real IPs + secure cookies
+
+// Visitor tracking + admin analytics (/api/visit/*, /api/admin/*, /admin)
+app.use(analytics.router);
+app.get(["/admin", "/admin/"], (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  res.sendFile(path.join(__dirname, "frontends", "admin", "index.html"));
+});
 const PORT = process.env.PORT || 3000;
 const FRONTENDS = path.join(__dirname, "frontends");
 
 const bySlug = (slug) => PROJECTS.find((p) => p.slug === slug);
+
+// Hand-built pages (static: true) have no GitHub repo; give them the same shape the
+// landing page expects from GitHub-backed projects.
+const staticMeta = (p) => ({
+  name: p.title,
+  description: p.tagline,
+  url: p.repo_url || `/p/${p.slug}/`,
+  language: p.tag || null,
+  topics: p.tag ? [p.tag] : [],
+});
+const metaFor = async (p) => (p.static ? staticMeta(p) : gh.getRepo(p.repo).catch(() => null));
 
 // ---------- JSON API ----------
 
@@ -33,7 +54,7 @@ app.get("/api/projects", async (req, res) => {
   try {
     const out = await Promise.all(
       PROJECTS.map(async (p) => {
-        const repo = await gh.getRepo(p.repo).catch(() => null);
+        const repo = await metaFor(p);
         return { ...p, github: repo, hasCustomFrontend: hasFrontend(p.slug) };
       })
     );
@@ -47,6 +68,7 @@ app.get("/api/projects", async (req, res) => {
 app.get("/api/projects/:slug", async (req, res) => {
   const p = bySlug(req.params.slug);
   if (!p) return res.status(404).json({ error: "not in projects.config.js" });
+  if (p.static) return res.json({ ...p, github: staticMeta(p), page: `/p/${p.slug}/` });
   try {
     const [repo, readme, languages] = await Promise.all([
       gh.getRepo(p.repo),
@@ -69,7 +91,7 @@ app.get("/api/projects/:slug", async (req, res) => {
 // Full file tree of the repo
 app.get("/api/projects/:slug/tree", async (req, res) => {
   const p = bySlug(req.params.slug);
-  if (!p) return res.status(404).json({ error: "unknown project" });
+  if (!p || p.static) return res.status(404).json({ error: "unknown project" });
   try {
     const repo = await gh.getRepo(p.repo);
     if (!repo) return res.status(404).json({ error: "repo not found on GitHub" });
@@ -82,7 +104,7 @@ app.get("/api/projects/:slug/tree", async (req, res) => {
 // Raw file content from the repo (for code display in your frontend)
 app.get("/api/projects/:slug/file", async (req, res) => {
   const p = bySlug(req.params.slug);
-  if (!p) return res.status(404).json({ error: "unknown project" });
+  if (!p || p.static) return res.status(404).json({ error: "unknown project" });
   const fp = req.query.path;
   if (!fp) return res.status(400).json({ error: "?path= required" });
   try {
@@ -95,6 +117,9 @@ app.get("/api/projects/:slug/file", async (req, res) => {
 });
 
 // ---------- Frontend mounting ----------
+
+// Shared design kit (charts, motion, styles) for the hand-built pages
+app.use("/_kit", express.static(path.join(FRONTENDS, "_kit"), { maxAge: "1h" }));
 
 function hasFrontend(slug) {
   return fs.existsSync(path.join(FRONTENDS, slug, "index.html"));

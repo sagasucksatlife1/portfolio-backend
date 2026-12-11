@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Desk: The Strategies That Survived · Kartikeya Singh</title>
+<meta name="description" content="The systematic strategies that passed NEXUS's gates: research and holdout equity curves, drawdowns, stats and code.">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  :root { --accent: #3dff8f; --up: #3dff8f; --dn: #ff3b5c; --panel2: #0b0d10; }
+  body { background: #07090b; }
+  .hero { padding-top: 110px; padding-bottom: 30px; }
+  .term { border: 1px solid #1c2228; background: var(--panel2); }
+  .tbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #1c2228; }
+  .dd { position: relative; }
+  .dd > button { font-family: var(--display); font-size: 15px; font-weight: 700; background: #11161b; color: #fff; border: 1px solid #2a333c; padding: 10px 40px 10px 14px; cursor: pointer; min-width: 300px; text-align: left; }
+  .dd > button::after { content: "▾"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); }
+  .dd ul { position: absolute; z-index: 30; top: 100%; left: 0; min-width: 100%; list-style: none; margin: 4px 0 0; padding: 6px 0; background: #0d1115; border: 1px solid #2a333c; box-shadow: 0 20px 40px #000a; display: none; max-height: 70vh; overflow: auto; }
+  .dd.open ul { display: block; animation: drop .18s ease-out; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+  .dd li { padding: 10px 14px; cursor: pointer; display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; font-size: 13px; }
+  .dd li:hover, .dd li.on { background: #15202a; }
+  .dd li .s { font-family: var(--display); font-size: 12px; }
+  .dd li .grp { grid-column: 1 / -1; font-size: 10px; letter-spacing: .25em; color: var(--mute); cursor: default; padding-top: 4px; }
+  .tf { display: flex; gap: 0; }
+  .tf .btn { padding: 7px 10px; font-size: 11px; border-color: #2a333c; }
+  .quote { display: flex; gap: 26px; align-items: baseline; padding: 14px 16px 4px; flex-wrap: wrap; }
+  .quote .px { font-family: var(--display); font-size: 2rem; font-weight: 800; }
+  .quote .ch { font-size: 14px; }
+  .quote .meta { font-size: 12px; color: var(--mute); }
+  .panes { display: grid; grid-template-columns: 1fr 300px; }
+  @media (max-width: 960px) { .panes { grid-template-columns: 1fr; } }
+  .side { border-left: 1px solid #1c2228; padding: 14px; }
+  @media (max-width: 960px) { .side { border-left: 0; border-top: 1px solid #1c2228; } }
+  .stt { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .stt td { padding: 7px 4px; border-bottom: 1px solid #141a20; }
+  .stt td:first-child { color: var(--mute); }
+  .stt th { font-weight: 500; font-size: 10px; letter-spacing: .2em; color: var(--mute); text-align: right; padding: 4px; }
+  .stt td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .chartpad { padding: 6px 8px 8px; }
+  .lbl { font-size: 10px; letter-spacing: .25em; color: var(--mute); padding: 6px 10px 0; text-transform: uppercase; }
+  .thesis-box { border-left: 2px solid var(--accent); padding: 4px 0 4px 18px; color: #cfd6dc; }
+  .lead th { cursor: pointer; } .lead th:hover { color: var(--accent); }
+  .lead tr.on td { background: #0f1a14; }
+  .lead tr { cursor: pointer; }
+  .tog { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tog .btn { font-size: 11px; padding: 6px 10px; }
+  .tog .btn i { display:inline-block; width: 10px; height: 3px; margin-right: 7px; vertical-align: middle; }
+  .tog .btn.off { opacity: .35; }
+  .statebar { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .statebar i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div class="kbar"><a href="/">← kartikeyasingh.in</a><span class="mute">STRATEGY DESK</span><a href="/p/what-didnt-work/">The failures →</a></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow rv">NEXUS · validated strategies · research 2010–2021, holdout 2022–2026</div>
+  <h1 class="rv d1" style="font-size:clamp(2.4rem,7vw,6rem)">THE ONES<br><span class="outline">THAT SURVIVED.</span></h1>
+  <p class="lede rv d2">Out of 87 strategy lineages and 322 code versions, these cleared the sandbox: no look-ahead, real costs, a deflated Sharpe gate, and a holdout they never saw during development. Pick one from the dropdown and read its full chart.</p>
+</div></header>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="term rv">
+    <div class="tbar">
+      <div class="dd" id="dd"><button id="ddBtn">Loading…</button><ul id="ddList"></ul></div>
+      <div class="tf" id="tf">
+        <button class="btn" data-tf="2">2Y</button><button class="btn" data-tf="5">5Y</button><button class="btn" data-tf="h">HOLDOUT</button><button class="btn on" data-tf="all">ALL</button>
+      </div>
+      <div class="tf"><button class="btn" id="logBtn">LOG</button></div>
+      <span class="small mute" style="margin-left:auto">weekly · growth of 1 unit · after costs</span>
+    </div>
+    <div class="quote"><span class="px" id="qPx">–</span><span class="ch" id="qCh"></span><span class="meta" id="qMeta"></span></div>
+    <div class="panes">
+      <div>
+        <div class="chartpad"><div id="main"></div></div>
+        <div class="lbl">Drawdown</div>
+        <div class="chartpad"><div id="dd2"></div></div>
+      </div>
+      <div class="side">
+        <table class="stt" id="stats"></table>
+        <div class="small mute" style="margin-top:12px">DSR = deflated Sharpe ratio, adjusted for the number of trials run. Split-half = Sharpe in each half of the window.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card rv"><div class="eyebrow">Thesis</div><div class="thesis-box" id="thesis"></div></div>
+    <div class="card rv d1"><div class="eyebrow">Code · reference implementation</div><pre class="code" id="code"></pre></div>
+  </div>
+</div></section>
+
+<!-- COMPARE -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Compare</div>
+  <h2 class="rv">All survivors, one chart.</h2>
+  <p class="lede rv">Every curve starts at 1 in late 2010. The shaded area is the holdout. Click the chips to switch strategies on and off.</p>
+  <div class="card rv" style="margin-top:26px">
+    <div class="tog" id="tog"></div>
+    <div id="cmp"></div>
+  </div>
+  <div class="card rv" style="margin-top:20px;overflow:auto">
+    <table class="t lead" id="lead"></table>
+    <div class="small mute" style="margin-top:10px">Click a header to sort. Click a row to load it in the desk above.</div>
+  </div>
+</div></section>
+
+<!-- CSI -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Market state · NEXUS Critical-State Index</div>
+  <h2 class="rv">What the market<br><span class="outline">is doing right now.</span></h2>
+  <p class="lede rv">NEXUS reads the regime from four signals: entropy, Hurst persistence, random-matrix correlation structure and turbulence. They combine into one critical-state index. Agents get this context before they propose anything.</p>
+  <div class="card rv" style="margin-top:26px">
+    <div id="csi"></div>
+    <div class="statebar" id="statebar"></div>
+  </div>
+  <div class="grid g4" id="comp" style="margin-top:20px"></div>
+</div></section>
+
+<!-- FUNNEL -->
+<section><div class="wrap">
+  <div class="eyebrow rv">The funnel</div>
+  <h2 class="rv">How hard it is to get here.</h2>
+  <div class="grid g4" style="margin-top:26px">
+    <div class="card stat rv"><div class="n" id="fL"></div><div class="l">Strategy lineages proposed</div></div>
+    <div class="card stat rv d1"><div class="n" id="fV"></div><div class="l">Code versions written</div></div>
+    <div class="card stat rv d2"><div class="n" id="fR"></div><div class="l">Repairs attempted</div></div>
+    <div class="card stat rv d3"><div class="n" id="fOk"></div><div class="l">Validated</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card rv"><h3>Why versions got rejected</h3><div id="tax"></div></div>
+    <div class="card rv d1"><h3>By agent: versions written</h3><div id="agents"></div></div>
+  </div>
+  <p style="margin-top:40px" class="rv"><a class="btn" href="/p/what-didnt-work/">Read the autopsy of the 34 that failed →</a> <a class="btn" href="https://github.com/sagasucksatlife1/GD_NEXUS" target="_blank" rel="noopener">NEXUS on GitHub ↗</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap">Strategy Desk · Kartikeya Singh · Data exported from NEXUS on 2026-11-22. Research window ends 2021-12-31. Holdout runs 2022-01 to 2026-09. Past performance guarantees nothing, as always. <a href="/">← back to all work</a></div></footer>
+
+<script src="/p/strategies/data.js"></script>
+<script src="/_kit/kit.js"></script>
+<script>
+K.init();
+const COLORS = ["#3dff8f", "#00f0ff", "#e8ff00", "#ff007f", "#ff8a00", "#a98bff"];
+const SS = STRATS.map((s, i) => {
+  const last = s.values[s.values.length - 1];
+  const hv = s.hvalues.map((v) => +(v * last).toFixed(4));
+  const dates = s.dates.concat(s.hdates), vals = s.values.concat(hv);
+  let pk = -Infinity; const dd = vals.map((v) => { pk = Math.max(pk, v); return +((v / pk - 1) * 100).toFixed(2); });
+  return { ...s, i, color: COLORS[i % COLORS.length], all: { dates, vals, dd }, hStart: s.hdates[0] };
+});
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+let cur = 0, tf = "all", logY = false;
+
+/* dropdown */
+(function () {
+  const ul = K.$("#ddList");
+  ul.innerHTML = `<li><span class="grp">VALIDATED · SORTED BY RESEARCH SHARPE</span></li>` + SS.map((s) => `<li data-i="${s.i}"><span><span style="color:${s.color}">●</span> ${s.name}</span><span class="s" style="color:${s.stats.sharpe >= 0.6 ? "var(--up)" : "#ccc"}">SR ${s.stats.sharpe.toFixed(2)}</span><span class="small mute">HO ${s.hstats.sharpe.toFixed(2)}</span></li>`).join("")
+    + `<li><span class="grp">BEST AGENT IDEAS (FAILED THE GATES) · SEE THE AUTOPSY</span></li>`
+    + [["Correlation Regime: Diversify or Retreat", 0.67, 0.51], ["Correlation Regime: Momentum or Defence", 0.56, 0.72], ["Correlation Regime: Contrarian in Stress", 0.59, 0.71]].map(([n, a, b]) => `<li data-href="/p/what-didnt-work/"><span class="mute">✝ ${n}</span><span class="s mute">SR ${a}</span><span class="small mute">HO ${b}</span></li>`).join("");
+  K.$("#ddBtn").onclick = (e) => { e.stopPropagation(); K.$("#dd").classList.toggle("open"); };
+  document.addEventListener("click", () => K.$("#dd").classList.remove("open"));
+  ul.addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; if (li.dataset.href) location.href = li.dataset.href; if (li.dataset.i != null) load(+li.dataset.i); });
+})();
+
+/* main desk */
+const mainC = { api: null }, ddC = { api: null };
+function view(s) {
+  const d = s.all.dates, n = d.length;
+  let from = 0;
+  if (tf === "h") from = d.indexOf(s.hStart);
+  else if (tf !== "all") { const cut = Date.parse(d[n - 1]) - (+tf) * 365.25 * 864e5; from = d.findIndex((x) => Date.parse(x) >= cut); }
+  return { dates: d.slice(from), vals: s.all.vals.slice(from), dd: s.all.dd.slice(from) };
+}
+function load(i, anim = true) {
+  cur = i; const s = SS[i], v = view(s);
+  K.$("#ddBtn").innerHTML = `<span style="color:${s.color}">●</span> ${s.name}`;
+  K.$$("#ddList li").forEach((li) => li.classList.toggle("on", +li.dataset.i === i));
+  K.$("#dd").classList.remove("open");
+  const first = v.vals[0], last = v.vals[v.vals.length - 1], ch = last / first - 1;
+  K.$("#qPx").textContent = last.toFixed(2) + "×";
+  K.$("#qCh").innerHTML = `<span style="color:${ch >= 0 ? "var(--up)" : "var(--dn)"}">${ch >= 0 ? "▲" : "▼"} ${pct(Math.abs(ch))}</span> <span class="mute">over view</span>`;
+  K.$("#qMeta").textContent = `${v.dates[0]} → ${v.dates[v.dates.length - 1]}`;
+  const opts = { xType: "time", h: 380, yFmt: (x) => x.toFixed(1) + "×", tipFmt: (x) => x.toFixed(3) + "×", logY, lazy: false,
+    bands: [{ x0: s.hStart, x1: v.dates[v.dates.length - 1], label: "HOLDOUT (never seen in development)", color: s.color, opacity: 0.07, text: s.color }],
+    series: [{ name: s.name, x: v.dates, y: v.vals, color: s.color, area: true, areaBase: Math.min(...v.vals), width: 2.2 }] };
+  if (tf === "h") opts.bands = [];
+  mainC.api = K.line(K.$("#main"), opts);
+  if (anim) { const p = K.$("#main path[stroke]"); p && K.drawIn(p, 1200); }
+  K.line(K.$("#dd2"), { xType: "time", h: 130, lazy: false, yMax: 0, yFmt: (x) => x.toFixed(0) + "%", yN: 3, series: [{ name: "Drawdown", x: v.dates, y: v.dd, color: "#ff3b5c", area: true, areaBase: 0, width: 1.4 }] });
+  const R = s.stats, H = s.hstats;
+  const row = (l, a, b, f) => `<tr><td>${l}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+  const sgn = (x, f) => `<span class="${x >= 0 ? "pos" : "neg"}">${f(x)}</span>`;
+  K.$("#stats").innerHTML = `<tr><th></th><th>RESEARCH</th><th>HOLDOUT</th></tr>`
+    + row("Sharpe", R.sharpe, H.sharpe, (x) => sgn(x, (y) => y.toFixed(2)))
+    + row("Deflated Sharpe", R.dsr, H.dsr, (x) => x.toFixed(2))
+    + row("Annual return", R.ann_ret, H.ann_ret, (x) => sgn(x, pct))
+    + row("Annual vol", R.ann_vol, H.ann_vol, pct)
+    + row("Max drawdown", R.maxdd, H.maxdd, (x) => `<span class="neg">${pct(x)}</span>`)
+    + row("Beta", R.beta, H.beta, (x) => x.toFixed(2))
+    + row("Alpha (ann.)", R.alpha_ann, H.alpha_ann, (x) => sgn(x, pct))
+    + row("Turnover / yr", R.turnover_ann, H.turnover_ann, (x) => x.toFixed(1) + "×")
+    + row("Split-half SR", R.split_half, H.split_half, (x) => x.map((y) => y.toFixed(2)).join(" / "))
+    + row("Days", R.n_days, H.n_days, (x) => x);
+  K.$("#thesis").textContent = s.thesis;
+  K.$("#code").textContent = s.code;
+  K.$$("#lead tr[data-i]").forEach((tr) => tr.classList.toggle("on", +tr.dataset.i === i));
+}
+K.$$("#tf .btn[data-tf]").forEach((b) => (b.onclick = () => { tf = b.dataset.tf; K.$$("#tf .btn[data-tf]").forEach((x) => x.classList.toggle("on", x === b)); load(cur); }));
+K.$("#logBtn").onclick = () => { logY = !logY; K.$("#logBtn").classList.toggle("on", logY); load(cur); };
+K.onView(K.$("#main"), () => load(0), 0.1);
+K.$("#ddBtn").innerHTML = `<span style="color:${SS[0].color}">●</span> ${SS[0].name}`;
+
+/* compare */
+(function () {
+  const on = SS.map(() => true);
+  const tog = K.$("#tog");
+  SS.forEach((s, i) => { const b = document.createElement("button"); b.className = "btn"; b.innerHTML = `<i style="background:${s.color}"></i>${s.name}`; b.onclick = () => { on[i] = !on[i]; b.classList.toggle("off", !on[i]); draw(); }; tog.appendChild(b); });
+  let api;
+  function draw() {
+    const ser = SS.filter((_, i) => on[i]).map((s) => ({ name: s.name, x: s.all.dates, y: s.all.vals, color: s.color, width: 1.8 }));
+    if (!ser.length) return;
+    const opts = { xType: "time", h: 420, yFmt: (x) => x.toFixed(1) + "×", tipFmt: (x) => x.toFixed(2) + "×", series: ser, bands: [{ x0: "2022-01-01", x1: "2026-09-30", label: "HOLDOUT", color: "#fff", opacity: 0.05 }] };
+    if (api) api.update(ser, false); else api = K.line(K.$("#cmp"), opts);
+  }
+  draw();
+})();
+
+/* leaderboard */
+(function () {
+  const cols = [["Strategy", (s) => s.name, (s) => `<span style="color:${s.color}">●</span> ${s.name}`], ["SR research", (s) => s.stats.sharpe], ["SR holdout", (s) => s.hstats.sharpe], ["DSR", (s) => s.stats.dsr], ["Ann. ret", (s) => s.stats.ann_ret, (s) => pct(s.stats.ann_ret)], ["Max DD", (s) => s.stats.maxdd, (s) => `<span class="neg">${pct(s.stats.maxdd)}</span>`], ["Beta", (s) => s.stats.beta], ["Turnover", (s) => s.stats.turnover_ann, (s) => s.stats.turnover_ann.toFixed(1) + "×"]];
+  let key = 1, dir = -1;
+  function draw() {
+    const rows = SS.slice().sort((a, b) => { const x = cols[key][1](a), y = cols[key][1](b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+    K.$("#lead").innerHTML = "<tr>" + cols.map((c, i) => `<th data-k="${i}">${c[0]}${i === key ? (dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr>"
+      + rows.map((s) => `<tr data-i="${s.i}" class="${s.i === cur ? "on" : ""}">` + cols.map((c) => `<td>${c[2] ? c[2](s) : (+c[1](s)).toFixed(2)}</td>`).join("") + "</tr>").join("");
+    K.$$("#lead th").forEach((th) => (th.onclick = () => { const k = +th.dataset.k; dir = k === key ? -dir : -1; key = k; draw(); }));
+    K.$$("#lead tr[data-i]").forEach((tr) => (tr.onclick = () => { load(+tr.dataset.i); K.$(".term").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  }
+  draw();
+})();
+
+/* CSI */
+(function () {
+  const SC = { LAMINAR: "#3dff8f", TRANSITIONAL: "#e8ff00", TURBULENT: "#ff8a00", CRITICAL: "#ff3b5c" };
+  const th = CSI.thresholds;
+  K.line(K.$("#csi"), { xType: "time", h: 360, yMin: 0, yMax: 1.05, yFmt: (x) => x.toFixed(1), series: [{ name: "CSI", x: CSI.dates, y: CSI.csi, color: "#cfd6dc", width: 1.3 }],
+    hlines: [{ y: th.LAMINAR, color: SC.TRANSITIONAL, label: "transitional" }, { y: th.TRANSITIONAL, color: SC.TURBULENT, label: "turbulent" }, { y: th.TURBULENT, color: SC.CRITICAL, label: "critical" }],
+    marks: [{ x: "2020-03-16", label: "COVID crash", color: "#ff3b5c" }, { x: "2022-01-03", label: "2022 bear", color: "#ff8a00", dy: 16 }],
+    after: (svg, api) => {
+      // colour dots by state
+      CSI.dates.forEach((d, i) => { if (i % 2) return; const c = K.el("circle", { cx: api.X(Date.parse(d)), cy: api.Y(CSI.csi[i]), r: 1.8, fill: SC[CSI.state[i]] || "#888" }, svg); });
+    } });
+  const cnt = {}; CSI.state.forEach((s) => (cnt[s] = (cnt[s] || 0) + 1));
+  K.$("#statebar").innerHTML = Object.entries(SC).map(([k, c]) => `<span><i style="background:${c}"></i>${k} ${Math.round(100 * (cnt[k] || 0) / CSI.state.length)}%</span>`).join("") + `<span style="margin-left:auto">Now (${CSI.current.date}): <b style="color:${SC[CSI.current.state]}">${CSI.current.state}</b> · CSI ${CSI.current.csi}</span>`;
+  const desc = { entropy: "Shannon entropy of returns: how disordered price moves are.", hurst: "Hurst exponent: persistence (trend) versus mean reversion.", rmt: "Random-matrix theory: how much co-movement sits in the top eigenvalue.", turbulence: "Mahalanobis turbulence: how unusual today's cross-asset moves are." };
+  K.$("#comp").innerHTML = Object.entries(CSI.current.components).map(([k, v]) => `<div class="card stat rv in"><div class="n" style="font-size:2.2rem">${(+v).toFixed(2)}</div><div class="l">${k} · weight ${(CSI.weights[k] ?? 0).toFixed ? (+CSI.weights[k]).toFixed(2) : CSI.weights[k]}</div><p class="small mute" style="margin:10px 0 0">${desc[k] || ""}</p></div>`).join("");
+})();
+
+/* funnel */
+(function () {
+  [["#fL", NEXUS.lineages], ["#fV", NEXUS.versions], ["#fR", NEXUS.repairs], ["#fOk", NEXUS.validated]].forEach(([s, v]) => { const n = K.$(s); K.onView(n, () => K.count(n, v)); });
+  const t = NEXUS.failure_taxonomy, keys = Object.keys(t).sort((a, b) => t[b] - t[a]);
+  K.bars(K.$("#tax"), { h: 260, labels: keys.map((k) => k.replace("_", " ")), groups: [{ name: "Rejections", color: "#ff3b5c", colorFn: (v, i) => ["#ff3b5c", "#ff8a00", "#e8ff00", "#00f0ff", "#a98bff"][i], values: keys.map((k) => t[k]) }] });
+  const ag = Object.keys(NEXUS.by_agent);
+  K.bars(K.$("#agents"), { h: 260, labels: ag, groups: [{ name: "Versions", color: "#00f0ff", values: ag.map((a) => NEXUS.by_agent[a].versions) }, { name: "Validated", color: "#3dff8f", values: ag.map((a) => NEXUS.by_agent[a].validated) }] });
+})();
+</script>
+<script src="/_kit/track.js" defer></script>
+</body>
+</html>

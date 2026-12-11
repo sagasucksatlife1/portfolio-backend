@@ -22,6 +22,23 @@ Edit `projects.config.js`. Add `{ repo, slug, title, tagline }`. Done.
 - `GET /api/projects/:slug/tree` — full file tree
 - `GET /api/projects/:slug/file?path=src/x.py` — raw file content (for code display)
 
+## Hand-built feature pages
+`static: true` entries in `projects.config.js` don't come from GitHub. Their pages live in
+`frontends/<slug>/index.html` and share the chart/motion kit in `frontends/_kit/`:
+- `/p/paper-castles/` · `/p/markets-rewritten/` · `/p/what-didnt-work/` (the three theses)
+- `/p/rl-trading/` (Project 24) · `/p/strategies/` (Strategy Desk, data in `frontends/strategies/data.js`)
+
+## Visitor analytics + admin
+- Every page loads `/_kit/track.js`: page views, time on page, and an optional "who's visiting?" card.
+- `/admin`: password-protected dashboard (who signed in, company, device, pages read, live feed).
+- Env vars:
+  - `ADMIN_PASSWORD` (required for /admin)
+  - `SESSION_SECRET` (optional, a long random string; signs cookies and tokens)
+  - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (strongly recommended). Without them,
+    analytics go to `data/analytics.json`, which Render wipes on every deploy. The GD_NEXUS
+    Upstash store works; keys here are prefixed `ks:`.
+
 ## Deploy (Render)
 New Web Service -> connect repo -> build `npm install` -> start `npm start`.
-Env vars: `GH_USER=sagasucksatlife1`, `GH_TOKEN=<your token>`.
+Env vars: `GH_USER=sagasucksatlife1`, `GH_TOKEN=<your token>`, plus the analytics vars above.
+Check `/api/health` after deploying: `"token":"ok"` means the GitHub token works.

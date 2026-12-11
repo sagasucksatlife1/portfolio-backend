@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Castles — How 2008 Was Built, Card by Card · Kartikeya Singh</title>
+<meta name="description" content="An interactive edition of Paper Castles, a thesis on the 2008 financial crisis: deregulation, securitization, leverage, collapse and repair.">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  :root { --accent: #ff2d55; --gold: #e8c26a; }
+  body { background: radial-gradient(1200px 600px at 70% -10%, #2a0010 0%, #050505 60%); }
+  .serif { font-family: var(--serif); }
+  h1 .castle { display:block; font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--gold); font-size: .55em; letter-spacing: 0; }
+  .hero { min-height: 100vh; display: grid; align-items: center; padding-top: 80px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  #castle { width: 100%; max-width: 520px; margin: auto; display: block; overflow: visible; }
+  #castle .cd { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.4s cubic-bezier(.5,0,.6,1), opacity 1.4s; }
+  #castle.fallen .cd { opacity: .0; }
+  .quote { font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 2.2rem); font-style: italic; line-height: 1.3; max-width: 900px; color: #eee; }
+  .quote cite { display: block; font-family: var(--mono); font-style: normal; font-size: 12px; letter-spacing: .2em; color: var(--mute); margin-top: 18px; text-transform: uppercase; }
+
+  /* deregulation timeline */
+  .tl { display: flex; gap: 0; overflow-x: auto; padding: 30px 0 10px; scroll-snap-type: x mandatory; }
+  .tl .ev { flex: 0 0 260px; scroll-snap-align: start; border-left: 1px solid #333; padding: 0 22px 10px; position: relative; }
+  .tl .ev::before { content:""; position:absolute; left:-6px; top:4px; width:11px; height:11px; background: var(--accent); }
+  .tl .yr { font-family: var(--display); font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .tl .ev h4 { margin: 6px 0; font-size: 14px; }
+  .tl .ev p { font-size: 13px; color: #aaa; margin: 0; }
+
+  /* food chain */
+  #chain { width: 100%; height: auto; }
+  #chain text { font-family: var(--mono); fill: #ddd; font-size: 13px; }
+  #chain .node rect { fill: #0e0e0f; stroke: #333; }
+  #chain .node.hot rect { stroke: var(--accent); }
+  .chain-step { cursor: pointer; }
+
+  /* leverage lab */
+  .lab { display: grid; grid-template-columns: 340px 1fr; gap: 30px; }
+  @media (max-width: 860px) { .lab { grid-template-columns: 1fr; } }
+  .ctrl label { display:block; font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--mute); margin: 18px 0 8px; }
+  .ctrl .val { font-family: var(--display); font-size: 2.2rem; font-weight: 800; color: var(--ink); }
+  .bsheet { display: flex; gap: 6px; align-items: flex-end; height: 260px; margin-top: 10px; }
+  .bsheet .col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; }
+  .bsheet .blk { transition: height .5s cubic-bezier(.2,.8,.2,1), background .3s; display:flex; align-items:center; justify-content:center; font-size: 11px; color:#000; overflow:hidden; }
+  .verdict-box { font-family: var(--display); font-size: 1.1rem; padding: 14px 18px; margin-top: 16px; border: 1px solid; transition: all .3s; }
+
+  /* 2008 month by month */
+  .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .mo { background: #0c0c0d; border: 1px solid #222; padding: 14px; cursor: pointer; transition: all .25s; min-height: 92px; }
+  .mo:hover, .mo.on { border-color: var(--accent); background: #1a0008; }
+  .mo .m { font-size: 11px; letter-spacing: .2em; color: var(--mute); }
+  .mo .h { font-family: var(--display); font-size: 14px; margin-top: 6px; }
+  .mo-detail { margin-top: 20px; min-height: 120px; border-left: 3px solid var(--accent); padding: 6px 22px; }
+  .mo-detail .big { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.6rem); color: var(--accent); font-weight: 800; }
+
+  .warn { border-left: 2px solid var(--gold); padding: 4px 0 4px 18px; margin: 18px 0; }
+  .warn b { color: var(--gold); font-family: var(--display); font-size: 13px; letter-spacing: .05em; }
+  details.ref { border-top: 1px solid #222; padding: 16px 0; }
+  details.ref summary { cursor: pointer; font-family: var(--display); font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; }
+  details.ref summary::after { content: "+"; color: var(--accent); }
+  details.ref[open] summary::after { content: "–"; }
+  details.ref p { color: #bbb; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="kbar"><a href="/">← kartikeyasingh.in</a><span class="mute">THESIS 01 / 2008</span><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5575912" target="_blank" rel="noopener">SSRN ↗</a></div>
+
+<!-- HERO -->
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="eyebrow rv">Thesis · SSRN 5575912 · Systemic risk</div>
+    <h1 class="rv d1">PAPER<span class="castle">castles</span></h1>
+    <p class="lede rv d2">How the 2008 financial crisis was built, one card at a time: deregulation, securitization, borrowed money and ratings nobody was held to. Then how it all fell down, and what we did to rebuild it.</p>
+    <p class="rv d3"><button class="btn" id="pull">Pull the bottom card ↓</button> <span class="small mute" style="margin-left:10px">or scroll</span></p>
+  </div>
+  <svg id="castle" viewBox="0 0 420 380" aria-label="A house of cards"></svg>
+</div></header>
+
+<div class="marquee"><span>DEREGULATION ✦ SECURITIZATION ✦ CDOs ✦ AAA ✦ 30:1 LEVERAGE ✦ CREDIT DEFAULT SWAPS ✦ BEAR STEARNS ✦ LEHMAN ✦ AIG ✦ TARP ✦ DODD-FRANK ✦ BASEL III ✦&nbsp;DEREGULATION ✦ SECURITIZATION ✦ CDOs ✦ AAA ✦ 30:1 LEVERAGE ✦ CREDIT DEFAULT SWAPS ✦ BEAR STEARNS ✦ LEHMAN ✦ AIG ✦ TARP ✦ DODD-FRANK ✦ BASEL III ✦&nbsp;</span></div>
+
+<!-- PART I: DEREGULATION -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Part I · The calm before the storm</div>
+  <h2 class="rv">Forty years of rules,<br><span class="outline">taken apart in twenty.</span></h2>
+  <p class="lede rv">After 1929, banks weren't allowed to speculate with depositors' money. From 1980 on, those walls came down one law at a time, and by 2000 the riskiest part of the market had no regulator at all.</p>
+  <div class="tl rv">
+    <div class="ev"><div class="yr">1980</div><h4>DIDMCA</h4><p>Interest-rate caps relaxed; banks get more room to operate.</p></div>
+    <div class="ev"><div class="yr">1982</div><h4>Garn–St Germain</h4><p>Savings & loans allowed into commercial lending, which set up the S&L crisis: <b>$120B</b> paid by taxpayers.</p></div>
+    <div class="ev"><div class="yr">1987</div><h4>Greenspan at the Fed</h4><p>Reappointed by four presidents. Would later decline to use HOEPA on mortgages.</p></div>
+    <div class="ev"><div class="yr">1998</div><h4>Citicorp + Travelers</h4><p>Merged into Citigroup, the world's largest financial firm, in breach of Glass–Steagall.</p></div>
+    <div class="ev"><div class="yr">1999</div><h4>Gramm–Leach–Bliley</h4><p>The "Citigroup Relief Act". Mergers between banks, insurers and brokers become easy.</p></div>
+    <div class="ev"><div class="yr">2000</div><h4>CFMA</h4><p>Derivatives and credit default swaps left unregulated, over Brooksley Born's warnings.</p></div>
+    <div class="ev"><div class="yr">2004</div><h4>SEC leverage rule</h4><p>Capital requirements loosened. Leverage at one bank climbed from <b>23:1</b> to <b>30:1</b>.</p></div>
+  </div>
+</div></section>
+
+<!-- FOOD CHAIN -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow rv">The securitization food chain</div>
+  <h2 class="rv">Your mortgage,<br>sliced, rated, <span class="outline">sold.</span></h2>
+  <p class="lede rv">Before the 1980s, the lender kept your loan and cared whether you paid it back. After, the loan was sold on within weeks. Click each step to follow the money.</p>
+  <div class="card rv" style="margin-top:30px">
+    <svg id="chain" viewBox="0 0 1000 330"></svg>
+    <div id="chainTxt" style="min-height:70px;margin-top:10px" class="mute"></div>
+  </div>
+</div></section>
+
+<!-- BUBBLE NUMBERS -->
+<section><div class="wrap">
+  <div class="eyebrow rv">The bubble in numbers</div>
+  <h2 class="rv">It paid to look away.</h2>
+  <div class="grid g4" style="margin-top:36px">
+    <div class="card stat rv"><div class="n" data-count="600" data-pre="$" data-suf="B"></div><div class="l">Subprime lending a year, up from $30B</div></div>
+    <div class="card stat rv d1"><div class="n" data-count="10.5" data-dec="1" data-pre="$" data-suf="T"></div><div class="l">Bank lending in 2007, up from $6.2T in 2003</div></div>
+    <div class="card stat rv d2"><div class="n" data-count="35" data-suf="%"></div><div class="l">Share of S&amp;P 500 profits from financials, late 2006</div></div>
+    <div class="card stat rv d3"><div class="n" data-count="105" data-suf="%"></div><div class="l">S&amp;P Global revenue growth in 8 years (Moody's: 46%)</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card rv"><h3>Subprime lending per year</h3><div id="subprime"></div><p class="small mute">AAA ratings on CDOs made subprime the most profitable thing a bank could sell. Ratings agencies called their ratings "mere opinions".</p></div>
+    <div class="card rv d1"><h3>Bank lending (US$ trillions)</h3><div id="lending"></div><p class="small mute">+62% in four years, on relaxed lending standards (Fed annual reports).</p></div>
+  </div>
+</div></section>
+
+<!-- LEVERAGE LAB -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Interactive · Leverage lab</div>
+  <h2 class="rv">How small a loss<br><span class="outline">kills a bank?</span></h2>
+  <p class="lede rv">At 30:1, a bank owns $30 of assets for every $1 of its own money. Set the leverage, push asset prices down, and watch the equity sliver go.</p>
+  <div class="lab card rv" style="margin-top:30px">
+    <div class="ctrl">
+      <label>Leverage (assets : equity)</label><div class="val" id="levV">30:1</div>
+      <input type="range" id="lev" min="5" max="40" step="1" value="30">
+      <div class="small mute" style="margin-top:6px">2003: 23:1 · 2007: 30:1 · Lehman: ~30:1</div>
+      <label>Asset prices fall by</label><div class="val" id="dropV">3.0%</div>
+      <input type="range" id="drop" min="0" max="20" step="0.25" value="3">
+      <div class="verdict-box" id="lverdict"></div>
+    </div>
+    <div>
+      <div class="bsheet" id="bsheet"></div>
+      <div class="legend"><span><i style="background:#666"></i>Debt</span><span><i style="background:var(--gold)"></i>Equity (cushion)</span><span><i style="background:var(--accent)"></i>Loss</span></div>
+      <div id="levcurve" style="margin-top:18px"></div>
+      <p class="small mute">Line: the asset fall that wipes out all equity, at each leverage. It equals 1 ÷ leverage. At 30:1 it's 3.3%, which is why the thesis says "a mere 3% loss" was enough.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- FED RATES -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Part II · The collapse unfolds</div>
+  <h2 class="rv">The Fed raised rates into a bubble,<br><span class="outline">then cut them into a crash.</span></h2>
+  <p class="lede rv">Housing peaked in mid-2006, and some research showed a 10–15% price fall was enough to wipe out the CDOs. The Fed hiked 17 times, from 1% to 5.25%. In August 2007 it reversed and cut to almost zero within 16 months. Hover to read each move.</p>
+  <div class="card rv" style="margin-top:30px"><div id="fed"></div></div>
+</div></section>
+
+<!-- 2008 MONTH BY MONTH -->
+<section><div class="wrap">
+  <div class="eyebrow rv">The fall of titans</div>
+  <h2 class="rv">2008, month by month.</h2>
+  <div class="months rv" id="months" style="margin-top:30px"></div>
+  <div class="mo-detail rv" id="moDetail"></div>
+</div></section>
+
+<!-- WARNINGS -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Ignored voices</div>
+  <h2 class="rv">Everyone was warned.</h2>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="rv">
+      <div class="warn"><b>2002 · BEN BERNANKE</b><p>Described how the government could buy real and financial assets with newly created money. In 2008 and 2009 it did exactly that.</p></div>
+      <div class="warn"><b>2005 · RAGHURAM RAJAN</b><p>"Has Financial Development Made the World Riskier?" argued that bankers' incentives "tempt bankers to reach out for risk". The room dismissed it.</p></div>
+      <div class="warn"><b>2005 · ALAN GREENSPAN</b><p>Warned of "froth" in the housing market, and didn't use the HOEPA powers that could have dealt with it.</p></div>
+    </div>
+    <div class="rv d1">
+      <div class="warn"><b>2007 · ALLAN SLOAN, "HOUSE OF JUNK"</b><p>Showed banks shorting mortgage securities while selling them to clients.</p></div>
+      <div class="warn"><b>BILL ACKMAN, "WHO'S HOLDING THE BAG?"</b><p>Said the AAA ratings didn't reflect the real risk underneath.</p></div>
+      <div class="warn"><b>THE QUIET ONE · DURABLE GOODS</b><p>Long-term factory orders fell before the layoffs and GDP hit the headlines. Companies stopped committing before the data admitted anything.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- AFTERMATH -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Part III · Aftermath</div>
+  <h2 class="rv">The bill.</h2>
+  <div class="grid g4" style="margin-top:30px">
+    <div class="card stat rv"><div class="n" data-count="8.7" data-dec="1" data-suf="M"></div><div class="l">US jobs lost</div></div>
+    <div class="card stat rv d1"><div class="n" data-count="10" data-suf="%"></div><div class="l">Peak unemployment</div></div>
+    <div class="card stat rv d2"><div class="n" data-count="8.5" data-dec="1" data-pre="−" data-suf="%"></div><div class="l">US GDP, Q4 2008 (annualised)</div></div>
+    <div class="card stat rv d3"><div class="n" data-count="99.3" data-dec="1" data-pre="$" data-suf="B"></div><div class="l">AIG's 2008 net loss, a record</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card rv"><h3>Jobs lost (millions)</h3><div id="jobs"></div></div>
+    <div class="card rv d1"><h3>The rescue bill (US$ billions)</h3><div id="rescue"></div></div>
+  </div>
+  <div class="card rv" style="margin-top:20px">
+    <h3>Iceland: the same story, much smaller</h3>
+    <p class="mute">Icelandic banks paid high interest rates to attract foreign money and ended up holding debts many times the country's GDP. When Lehman fell, they couldn't roll them over. Iceland took a <b style="color:var(--ink)">$2.1B</b> IMF bailout and the krona lost <b style="color:var(--ink)">50%</b> of its value.</p>
+  </div>
+</div></section>
+
+<!-- REPAIR -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Government's actions and reforms</div>
+  <h2 class="rv">Rebuilding the walls.</h2>
+  <div class="rv" style="margin-top:20px">
+    <details class="ref" open><summary>TARP: $700B Troubled Asset Relief Program</summary><p>Passed on 3 October 2008 to buy toxic assets and recapitalise banks. AIG alone took $40B from it, plus a $60B Fed loan.</p></details>
+    <details class="ref"><summary>Dodd–Frank Act, 2010</summary><p>Built to stop a repeat: oversight of systemic institutions, derivatives brought into the light, and consumer protection on mortgages.</p></details>
+    <details class="ref"><summary>Basel III</summary><p>More and better bank capital, plus liquidity buffers, so a 3% loss can't take out a bank.</p></details>
+    <details class="ref"><summary>FCIC Report</summary><p>The Financial Crisis Inquiry Commission's verdict: "The crisis was avoidable … The sentries were not at their posts."</p></details>
+    <details class="ref"><summary>The $75B Superfund (Nov 2007)</summary><p>A private plan to buy troubled assets before the worst hit. Too small, and too late.</p></details>
+  </div>
+</div></section>
+
+<!-- VERDICT -->
+<section><div class="wrap">
+  <div class="eyebrow rv">Part IV · Verdict</div>
+  <p class="quote rv">"This crash was simply a build-up of layers of greed, bad calls, missed warnings, and the belief that nothing could go wrong."<cite>Paper Castles · Verdict</cite></p>
+  <div class="grid g3" style="margin-top:50px">
+    <div class="card rv"><span class="chip" style="color:var(--accent)">01</span><h3 style="margin-top:14px">Trust without rules</h3><p class="mute small">Too much trust was placed in a few people, and greed was never priced in. The fix is strict rules that stop self-serving decisions from becoming disasters.</p></div>
+    <div class="card rv d1"><span class="chip" style="color:var(--accent)">02</span><h3 style="margin-top:14px">Wrong diagnosis</h3><p class="mute small">Following Rickards: the Fed treated an insolvency crisis as a liquidity crisis. It lent freely, but at low rates, which goes against Bagehot.</p></div>
+    <div class="card rv d2"><span class="chip" style="color:var(--accent)">03</span><h3 style="margin-top:14px">Blind risk models</h3><p class="mute small">Regulators didn't look at how banks measured risk (VaR), and risk management hadn't kept pace with financial innovation.</p></div>
+  </div>
+  <p style="margin-top:50px" class="rv"><a class="btn" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5575912" target="_blank" rel="noopener">Read the full paper on SSRN ↗</a> <a class="btn" href="/p/markets-rewritten/">Next thesis: Markets Rewritten →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap">Paper Castles · Kartikeya Singh · Sources: FCIC Report (2011), Federal Reserve, BLS, US Treasury, IMF, company annual reports. Fed funds target rates are from the Federal Reserve's public record. <a href="/">← back to all work</a></div></footer>
+
+<script src="/_kit/kit.js"></script>
+<script>
+K.init();
+
+/* ---- house of cards ---- */
+(function () {
+  const svg = K.$("#castle"), cards = [];
+  const W = 52, H = 74, base = 360, rows = 4, labels = ["LEVERAGE","CDO","AAA","CDS","SUBPRIME","MBS","TRANCHE","VaR","FANNIE","LEHMAN","BEAR","AIG","SIV","ARM","NINJA","REPO"];
+  let k = 0;
+  for (let r = 0; r < rows; r++) {
+    const n = rows - r, y = base - (r + 1) * (H + 6), width = n * 2 * (W * 0.55) + (n - 1) * 8, x0 = 210 - width / 2;
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + i * (W * 1.1 + 8) + W * 0.55;
+      [-1, 1].forEach((s) => {
+        const g = K.el("g", { class: "cd" }, svg);
+        const rot = s * 17;
+        g.setAttribute("transform", `translate(${cx + s * W * 0.27},${y}) rotate(${rot}) translate(${-W / 2},0)`);
+        K.el("rect", { width: W, height: H, rx: 4, fill: "#f4efe4", stroke: "#000", "stroke-width": 1.5 }, g);
+        K.el("rect", { x: 4, y: 4, width: W - 8, height: H - 8, rx: 2, fill: "none", stroke: "#ff2d55", "stroke-width": 1 }, g);
+        const t = K.el("text", { x: W / 2, y: H / 2 + 3, "text-anchor": "middle", "font-size": 7.5, "font-family": "JetBrains Mono", fill: "#111", "font-weight": 700 }, g);
+        t.textContent = labels[k++ % labels.length];
+        const tt = K.el("text", { x: 7, y: 13, "font-size": 9, fill: "#ff2d55", "font-family": "Fraunces" }, g); tt.textContent = "♦";
+        cards.push({ g, cx, y, rot, s, r });
+      });
+      if (i < n - 1 && r < rows) {
+        const g = K.el("g", { class: "cd" }, svg);
+        g.setAttribute("transform", `translate(${cx + W * 0.55 - 4},${y - 3})`);
+        K.el("rect", { width: W * 1.1 + 16, height: 5, x: -(W * 0.55), fill: "#f4efe4", stroke: "#000" }, g);
+        cards.push({ g, cx, y, rot: 0, s: 1, r, flat: true });
+      }
+    }
+  }
+  K.el("line", { x1: 20, x2: 400, y1: base, y2: base, stroke: "#444" }, svg);
+  // gentle wobble
+  let t0 = performance.now(), fallen = false;
+  (function wob(t) { if (fallen) return; const a = Math.sin((t - t0) / 600) * 0.6; svg.style.transform = `rotate(${a * 0.4}deg)`; requestAnimationFrame(wob); })(t0);
+  function collapse() {
+    if (fallen) return; fallen = true; svg.style.transform = "";
+    cards.slice().reverse().forEach((c, i) => {
+      const dx = (Math.random() - 0.5) * 300, dy = base - c.y + 40 + Math.random() * 60, spin = (Math.random() - 0.5) * 540;
+      setTimeout(() => { c.g.style.transition = "transform 1.3s cubic-bezier(.55,0,.8,.4), opacity 1.3s"; c.g.setAttribute("transform", c.g.getAttribute("transform") + ` translate(${dx},${dy}) rotate(${spin})`); c.g.style.opacity = 0.25; }, (rows - c.r) * 0 + i * 25);
+    });
+    K.$("#pull").textContent = "It all came down.";
+  }
+  K.$("#pull").onclick = collapse;
+  addEventListener("scroll", () => { if (scrollY > innerHeight * 0.45) collapse(); }, { passive: true });
+})();
+
+/* ---- securitization chain ---- */
+(function () {
+  const svg = K.$("#chain");
+  const steps = [
+    { x: 20, y: 140, w: 130, t: "BORROWER", d: "A buyer with a weak credit score wants a $100,000 house and puts in $1,000. With 99% borrowed, walking away costs them $1,000 and costs the bank the other $99,000." },
+    { x: 200, y: 140, w: 140, t: "LENDER", d: "The lender used to keep the mortgage for 30 years. Now it sells the loan to an investment bank straight away, so it stops caring whether the borrower can pay. Riskier loans follow, and house prices take off." },
+    { x: 390, y: 140, w: 170, t: "INVESTMENT BANK", d: "Pools thousands of mortgages with student, car and credit-card loans into a collateralised debt obligation (CDO), then slices it into tranches by risk. More CDOs sold, more profit." },
+    { x: 610, y: 40, w: 150, t: "RATING AGENCY", d: "Paid by the banks whose products it rates. Gives AAA or AA to CDOs built on subprime loans. Not liable if wrong: 'They are just mere opinions.'" },
+    { x: 610, y: 240, w: 150, t: "AIG · CDS", d: "Sells credit default swaps, which are insurance on CDOs. Speculators and the issuing banks buy them too, betting against the CDOs they sold. Over $22B on the far side of that bet." },
+    { x: 820, y: 140, w: 150, t: "INVESTORS", d: "Pension funds and investors worldwide buy 'AAA' paper. When the loans default, the losses travel all the way back up the chain." },
+  ];
+  const links = [[0, 1], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5], [2, 5]];
+  const paths = links.map(([a, b]) => {
+    const A = steps[a], B = steps[b];
+    const x1 = A.x + A.w, y1 = A.y + 25, x2 = B.x, y2 = B.y + 25, mx = (x1 + x2) / 2;
+    return K.el("path", { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, fill: "none", stroke: "#333", "stroke-width": 2 }, svg);
+  });
+  const nodes = steps.map((s, i) => {
+    const g = K.el("g", { class: "node chain-step" }, svg);
+    K.el("rect", { x: s.x, y: s.y, width: s.w, height: 50, "stroke-width": 1.5 }, g);
+    const t = K.el("text", { x: s.x + s.w / 2, y: s.y + 30, "text-anchor": "middle" }, g); t.textContent = s.t;
+    g.addEventListener("click", () => pick(i)); return g;
+  });
+  // tranche stack
+  const tr = [["AAA", "#3dff8f"], ["AA", "#a8ff5e"], ["BBB", "#e8c26a"], ["EQUITY", "#ff2d55"]];
+  tr.forEach(([n, c], i) => { K.el("rect", { x: 420, y: 205 + i * 22, width: 110, height: 18, fill: c, opacity: 0.85 }, svg); const t = K.el("text", { x: 475, y: 218 + i * 22, "text-anchor": "middle", style: "fill:#000;font-size:11px;font-weight:700" }, svg); t.textContent = n; });
+  // flowing money
+  paths.forEach((p, i) => {
+    const L = p.getTotalLength();
+    for (let j = 0; j < 3; j++) {
+      const c = K.el("circle", { r: 3.5, fill: i === 6 ? "#e8c26a" : "#ff2d55" }, svg);
+      const off = j / 3, speed = 3200 + i * 150;
+      (function loop(t) { const k = ((t / speed) + off) % 1, pt = p.getPointAtLength(k * L); c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); requestAnimationFrame(loop); })(0);
+    }
+  });
+  function pick(i) { nodes.forEach((n, j) => n.classList.toggle("hot", j === i)); K.$("#chainTxt").innerHTML = `<b style="color:var(--accent)">${steps[i].t}</b> · ${steps[i].d}`; }
+  pick(0);
+  let auto = 0; const iv = setInterval(() => { auto = (auto + 1) % steps.length; pick(auto); }, 5000);
+  svg.addEventListener("click", () => clearInterval(iv));
+})();
+
+/* ---- bubble bars ---- */
+K.bars(K.$("#subprime"), { labels: ["Before the boom", "Peak"], groups: [{ name: "Subprime lending", color: "#ff2d55", values: [30, 600] }], yFmt: (v) => "$" + v + "B", h: 260 });
+K.bars(K.$("#lending"), { labels: ["2003", "2007"], groups: [{ name: "Bank lending", color: "#e8c26a", values: [6.2, 10.5] }], yFmt: (v) => "$" + v + "T", h: 260 });
+
+/* ---- leverage lab ---- */
+(function () {
+  const lev = K.$("#lev"), drop = K.$("#drop"), bs = K.$("#bsheet");
+  bs.innerHTML = `<div class="col"><div class="blk" id="bDebt" style="background:#666">DEBT</div><div class="blk" id="bEq" style="background:#e8c26a">EQUITY</div></div><div class="col"><div class="blk" id="bAssets" style="background:#2a2a2a;color:#aaa">ASSETS</div><div class="blk" id="bLoss" style="background:#ff2d55">LOSS</div></div>`;
+  function upd() {
+    const L = +lev.value, d = +drop.value / 100;
+    K.$("#levV").textContent = L + ":1"; K.$("#dropV").textContent = (+drop.value).toFixed(1) + "%";
+    const assets = 100, eq = assets / L, debt = assets - eq, loss = assets * d, eqLeft = eq - loss;
+    const scale = 2.4; // px per unit
+    K.$("#bDebt").style.height = debt * scale + "px"; K.$("#bEq").style.height = Math.max(0, eqLeft) * scale + "px";
+    K.$("#bAssets").style.height = (assets - loss) * scale + "px"; K.$("#bLoss").style.height = loss * scale + "px";
+    K.$("#bEq").textContent = eqLeft > 1.5 ? "EQUITY" : "";
+    const box = K.$("#lverdict");
+    if (eqLeft <= 0) { box.innerHTML = `INSOLVENT. Equity gone ${(-eqLeft / eq * 100 + 100).toFixed(0)}%. Lenders take the rest.`; box.style.color = "#ff2d55"; box.style.borderColor = "#ff2d55"; }
+    else { box.innerHTML = `Equity left: ${(eqLeft / eq * 100).toFixed(0)}%. Wipe-out at a ${(100 / L).toFixed(1)}% fall.`; box.style.color = eqLeft / eq < 0.3 ? "#e8c26a" : "#3dff8f"; box.style.borderColor = "currentColor"; }
+    curve && curve.update([{ name: "Wipe-out fall", color: "#e8c26a", x: xs, y: xs.map((x) => 100 / x) }, { name: "You", color: "#ff2d55", x: [L], y: [100 / L], dots: true }], false);
+  }
+  const xs = []; for (let x = 5; x <= 40; x += 0.5) xs.push(x);
+  let curve = null;
+  curve = K.line(K.$("#levcurve"), { h: 220, series: [{ name: "Wipe-out fall", color: "#e8c26a", x: xs, y: xs.map((x) => 100 / x) }], yFmt: (v) => v.toFixed(0) + "%", tipFmt: (v) => v.toFixed(1) + "%", xFmt: (v) => v + ":1", yMin: 0, yMax: 20, marks: [{ x: 23, label: "2003", color: "#888" }, { x: 30, label: "2007", color: "#ff2d55", dy: 14 }] });
+  setTimeout(() => { lev.oninput = drop.oninput = upd; upd(); }, 50);
+  K.onView(K.$("#bsheet"), upd);
+})();
+
+/* ---- Fed funds target (Federal Reserve public record) ---- */
+(function () {
+  const ev = [["2003-06-25",1.00],["2004-06-30",1.25],["2004-08-10",1.50],["2004-09-21",1.75],["2004-11-10",2.00],["2004-12-14",2.25],["2005-02-02",2.50],["2005-03-22",2.75],["2005-05-03",3.00],["2005-06-30",3.25],["2005-08-09",3.50],["2005-09-20",3.75],["2005-11-01",4.00],["2005-12-13",4.25],["2006-01-31",4.50],["2006-03-28",4.75],["2006-05-10",5.00],["2006-06-29",5.25],["2007-09-18",4.75],["2007-10-31",4.50],["2007-12-11",4.25],["2008-01-22",3.50],["2008-01-30",3.00],["2008-03-18",2.25],["2008-04-30",2.00],["2008-10-08",1.50],["2008-10-29",1.00],["2008-12-16",0.125],["2009-12-31",0.125]];
+  const x = [], y = [];
+  ev.forEach(([d, r], i) => { if (i) { x.push(d); y.push(ev[i - 1][1]); } x.push(d); y.push(r); });
+  K.line(K.$("#fed"), { xType: "time", h: 380, series: [{ name: "Fed funds target", color: "#ff2d55", x, y, area: true, width: 2.6 }], yFmt: (v) => v.toFixed(2) + "%", yMin: 0, yMax: 6,
+    bands: [{ x0: "2007-12-01", x1: "2009-06-30", label: "RECESSION", color: "#ff2d55", opacity: 0.07, text: "#ff2d55" }],
+    marks: [{ x: "2006-06-29", label: "Housing peaks", color: "#e8c26a" }, { x: "2008-03-16", label: "Bear Stearns", color: "#fff", dy: 16 }, { x: "2008-09-15", label: "Lehman", color: "#ff2d55", dy: 32 }, { x: "2008-10-03", label: "TARP", color: "#3dff8f", dy: 48 }] });
+})();
+
+/* ---- 2008 month by month ---- */
+(function () {
+  const M = [
+    ["JAN", "Rates slashed", "3.00%", "Two emergency cuts in nine days as markets slide. Case–Shiller confirms prices are falling fast."],
+    ["MAR", "Bear Stearns", "$171 → $2", "Leveraged so thin that a 3% loss meant bankruptcy. Down to its last $2B, it was sold to JPMorgan for $2 a share with a $30B government-backed loan. The Fed cut by 75bp to 2.25%. House prices were down 15.4% year on year."],
+    ["JUL", "Fannie & Freddie", "−90%", "Fannie lost $2.3B in Q2 and Freddie $820M. Both stocks were down 90% from their highs, standing behind $5 trillion of mortgages."],
+    ["SEP 7", "Conservatorship", "$5T", "The government takes over Fannie Mae and Freddie Mac. Letting them fail 'would be catastrophic'."],
+    ["SEP 15", "Lehman Brothers", "$600B", "Profits had gone from $1.69B to $4.19B on subprime. It held $85B of mortgages in 2007. At 30:1 leverage, a 20% fall in its mortgage book bankrupted it. $600B of assets gone overnight, the largest bankruptcy in US history."],
+    ["SEP 16", "AIG", "$85B", "The CDS book that earned $14.1B in 2006 comes due. The Fed lends AIG $85B in an emergency. 2008 net loss: $99.3B, including $61.7B in Q4 alone."],
+    ["OCT 3", "TARP", "$700B", "Congress approves the Troubled Asset Relief Program. Markets keep falling for another week anyway."],
+    ["Q4", "The real economy", "−8.5%", "US GDP falls at an 8.5% annualised rate in Q4. 2.6M jobs lost in 2008 and 4.7M more in 2009. Household wealth falls by $16 trillion."],
+  ];
+  const box = K.$("#months"), det = K.$("#moDetail");
+  M.forEach((m, i) => { const d = document.createElement("div"); d.className = "mo"; d.innerHTML = `<div class="m">${m[0]}</div><div class="h">${m[1]}</div>`; d.onmouseenter = d.onclick = () => show(i); box.appendChild(d); });
+  function show(i) { K.$$(".mo", box).forEach((n, j) => n.classList.toggle("on", i === j)); const m = M[i]; det.innerHTML = `<div class="small mute">${m[0]} 2008 · ${m[1].toUpperCase()}</div><div class="big">${m[2]}</div><p>${m[3]}</p>`; }
+  show(1);
+})();
+
+/* ---- aftermath ---- */
+K.bars(K.$("#jobs"), { labels: ["2008", "2009"], groups: [{ name: "Jobs lost", color: "#ff2d55", values: [2.6, 4.7] }], yFmt: (v) => v + "M", h: 240 });
+K.bars(K.$("#rescue"), { labels: ["TARP", "AIG Fed loan", "Superfund", "Bear loan", "Iceland IMF"], groups: [{ name: "US$ B", color: "#e8c26a", values: [700, 85, 75, 30, 2.1] }], yFmt: (v) => "$" + v + "B", h: 240 });
+</script>
+<script src="/_kit/track.js" defer></script>
+</body>
+</html>
