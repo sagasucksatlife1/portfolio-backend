@@ -11,6 +11,7 @@
     return fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).then((r) => r.json());
   };
   const here = () => location.pathname + location.hash;
+  const esc = (t) => String(t ?? "").replace(/[<>&"]/g, "");
   let v = ls.get(KEY), shownAt = Date.now(), current = here();
 
   async function ensure() {
@@ -50,6 +51,12 @@
   .ks-card{position:fixed;right:20px;bottom:20px;z-index:9999;width:min(360px,calc(100vw - 40px));background:#0b0b0c;color:#eee;border:1px solid #2a2a2a;
     font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;padding:20px;box-shadow:0 30px 60px #000c;transform:translateY(30px);opacity:0;transition:all .45s cubic-bezier(.2,.8,.2,1)}
   .ks-card.on{transform:none;opacity:1}
+  .ks-card.modal{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-44%);width:min(420px,calc(100vw - 32px));padding:28px;border-color:#e8ff00;box-shadow:14px 14px 0 #ff007f}
+  .ks-card.modal.on{transform:translate(-50%,-50%)}
+  .ks-card.modal h4{font-size:22px}
+  .ks-bg{position:fixed;inset:0;z-index:9998;background:#000b;backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+  .ks-bg.on{opacity:1}
+  .ks-pill{color:#e8ff00!important}
   .ks-card h4{font:800 17px/1.2 Unbounded,sans-serif;margin:0 0 6px;color:#fff}
   .ks-card p{margin:0 0 14px;color:#9a9a9a;font-size:12px}
   .ks-card input{width:100%;box-sizing:border-box;background:#111;border:1px solid #2a2a2a;color:#fff;padding:10px 12px;margin-bottom:8px;font:inherit;outline:none}
@@ -59,30 +66,62 @@
   .ks-card button.go{background:#e8ff00;color:#000;border-color:#e8ff00}
   .ks-card .err{color:#ff3b5c;font-size:12px;min-height:16px}
   .ks-card .x{position:absolute;top:10px;right:12px;flex:none;border:0;padding:4px;color:#666;font-size:16px}`;
-  function card() {
+  let styled = false;
+  function card(modal) {
     if (document.querySelector(".ks-card")) return;
-    const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
-    const d = document.createElement("div"); d.className = "ks-card"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Say hi");
+    if (!styled) { const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s); styled = true; }
+    let bg = null;
+    if (modal) { bg = document.createElement("div"); bg.className = "ks-bg"; document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add("on")); }
+    const d = document.createElement("div"); d.className = "ks-card" + (modal ? " modal" : ""); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Say hi");
+    if (v && v.name) {
+      d.innerHTML = `<button class="x" aria-label="Close">×</button><h4>Signed in as ${esc(v.name)}</h4><p>${v.org ? esc(v.org) + ". " : ""}Thanks for stopping by.</p><div class="row"><button type="button" class="skip">Close</button><button type="button" class="out">Sign out</button></div>`;
+      document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
+      const c2 = () => { d.classList.remove("on"); if (bg) { bg.classList.remove("on"); setTimeout(() => bg.remove(), 400); } setTimeout(() => d.remove(), 500); };
+      d.querySelector(".x").onclick = d.querySelector(".skip").onclick = c2; if (bg) bg.onclick = c2;
+      d.querySelector(".out").onclick = () => { v = { token: v.token }; ls.set(KEY, v); ls.set(DISMISS, Date.now()); paint(); c2(); };
+      return;
+    }
     d.innerHTML = `<button class="x" aria-label="Close">×</button><h4>Who's visiting?</h4><p>I like knowing who reads this. Leave your name and you'll be on my list. It's optional.</p>
       <form><input name="name" placeholder="Your name" autocomplete="name" required><input name="email" type="email" placeholder="Email" autocomplete="email" required>
       <input name="org" placeholder="Company / university (optional)" autocomplete="organization"><div class="err"></div>
       <div class="row"><button type="button" class="skip">Just browsing</button><button class="go">Say hi →</button></div></form>`;
     document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
-    const close = () => { ls.set(DISMISS, Date.now()); d.classList.remove("on"); setTimeout(() => d.remove(), 500); };
+    const close = () => { if (!(v && v.name)) ls.set(DISMISS, Date.now()); d.classList.remove("on"); if (bg) { bg.classList.remove("on"); setTimeout(() => bg.remove(), 400); bg.onclick = null; } setTimeout(() => d.remove(), 500); };
+    if (bg) bg.onclick = close;
     d.querySelector(".x").onclick = d.querySelector(".skip").onclick = close;
     d.querySelector("form").onsubmit = async (e) => {
       e.preventDefault(); const f = new FormData(e.target), err = d.querySelector(".err");
       try {
         const r = await post("/api/visit/login", { name: f.get("name"), email: f.get("email"), org: f.get("org"), token: v && v.token });
         if (r.error) { err.textContent = r.error; return; }
-        v = r; ls.set(KEY, r);
-        d.innerHTML = `<h4>Thanks, ${String(r.name).replace(/[<>&]/g, "")} 👋</h4><p>Good to have you here.</p>`; setTimeout(close, 1800);
+        v = r; ls.set(KEY, r); paint();
+        d.innerHTML = `<h4>Thanks, ${esc(r.name)} 👋</h4><p>Good to have you here.</p>`; setTimeout(close, 1800);
       } catch { err.textContent = "Couldn't reach the server. Try again later."; }
     };
   }
+  // "sign in" buttons: any [data-ks-signin]; pages with a .kbar and none get one added.
+  function paint() {
+    document.querySelectorAll("[data-ks-signin]").forEach((b) => {
+      if (!b.dataset.label) b.dataset.label = b.textContent;
+      b.textContent = v && v.name ? (b.classList.contains("btn") ? `signed in as ${v.name} ✓` : `hi, ${String(v.name).split(" ")[0].toLowerCase()}`) : b.dataset.label;
+    });
+    dispatchEvent(new CustomEvent("ks:visitor", { detail: v }));
+  }
+  function wire() {
+    const bar = document.querySelector(".kbar");
+    if (bar && !document.querySelector("[data-ks-signin]")) {
+      const a = document.createElement("a"); a.href = "#signin"; a.className = "ks-pill"; a.setAttribute("data-ks-signin", ""); a.textContent = "sign in";
+      const last = bar.lastElementChild; const box = document.createElement("span"); box.style.cssText = "display:flex;gap:clamp(14px,3vw,30px);align-items:center";
+      if (last) { bar.replaceChild(box, last); box.append(last, a); } else bar.appendChild(a);
+    }
+    document.querySelectorAll("[data-ks-signin]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); card(true); }));
+    paint();
+    if (location.hash === "#signin") { history.replaceState(null, "", location.pathname + location.search); card(true); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
   const dismissed = ls.get(DISMISS);
   const signedIn = v && v.name;
-  // Ask politely: after 12s on a page, from the 2nd page view on, at most once a week if dismissed.
-  if (!signedIn && pages >= 2 && (!dismissed || Date.now() - dismissed > 7 * 864e5)) setTimeout(card, 12000);
-  window.ksSayHi = card; // e.g. <a onclick="ksSayHi()">
+  // Ask politely: after 15s on the first page, at most once a week if dismissed.
+  if (!signedIn && (!dismissed || Date.now() - dismissed > 7 * 864e5)) setTimeout(() => { if (!(v && v.name)) card(false); }, 15000);
+  window.ksSayHi = () => card(true); // e.g. <a onclick="ksSayHi()">
 })();

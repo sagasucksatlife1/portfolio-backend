@@ -185,6 +185,9 @@ app.get("/p/:slug/download", async (req, res) => {
   }
 });
 
+// Visitor sign-in: opens the sign-in window on the landing page
+app.get(["/login", "/signin"], (req, res) => res.redirect("/#signin"));
+
 // Landing: serve /frontends/landing if it exists, else JSON index of projects
 if (fs.existsSync(path.join(FRONTENDS, "landing"))) {
   app.use("/", express.static(path.join(FRONTENDS, "landing")));

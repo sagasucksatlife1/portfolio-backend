@@ -1,15 +1,409 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GOLD DIGGER — Kartikeya Singh</title>
-    <meta name="description" content="Kartikeya Singh — quant, analyst, and CS student. Projects in derivatives pricing, volatility, and credit risk." />
-    <script type="module" crossorigin src="./assets/index-RMADG6Uo-v2.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D7IRZ7IB.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  <script src="/_kit/track.js" defer></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOLD DIGGER — Kartikeya Singh</title>
+<meta name="description" content="Kartikeya Singh — quant, analyst, and CS student. Theses on 2008, tokenised markets and 34 dead strategies; RL, a strategy desk, and projects pulled live from GitHub.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  body { background: radial-gradient(1100px 700px at 85% -10%, #1d1f00 0%, #050505 55%); }
+  .kbar .nav { display: flex; gap: clamp(14px, 3vw, 34px); align-items: center; }
+  .logo { font-family: var(--display); font-weight: 900; letter-spacing: -.02em !important; font-size: 20px; text-transform: none !important; }
+  .logo b { color: var(--y); }
+  .kbar [data-ks-signin] { color: var(--y); border: 1px solid var(--y); padding: 7px 12px; }
+  .kbar [data-ks-signin]:hover { background: var(--y); color: #000; }
+  @media (max-width: 640px) { .kbar .nav a:not([data-ks-signin]) { display: none; } }
+
+  /* hero */
+  .hero { min-height: 100vh; display: grid; align-items: center; position: relative; overflow: hidden; padding-top: 70px; }
+  #paths { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero h1 { font-size: clamp(3.6rem, 15vw, 13.5rem); line-height: .86; letter-spacing: -.045em; margin: 0; }
+  .hero h1 .outline { -webkit-text-stroke: 2px #fff; }
+  .hero h1 span { display: block; }
+  .hero h1 .l { display: inline-block; transform: translateY(110%); opacity: 0; animation: up .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes up { to { transform: none; opacity: 1; } }
+  .rot { color: var(--y); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; margin-bottom: 22px; min-height: 20px; }
+  .rot .w { color: var(--ink); }
+  .hero-foot { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: center; }
+  .hero-foot .tag { border: 1px solid #ffffff26; padding: 8px 12px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); transform: rotate(-2deg); backdrop-filter: blur(6px); background: #ffffff08; }
+  .ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; border-top: 1px solid #1d1d1d; background: #050505cc; backdrop-filter: blur(4px); overflow: hidden; white-space: nowrap; font-size: 12px; letter-spacing: .12em; }
+  .ticker .tr { display: inline-block; padding: 11px 0; animation: tick 60s linear infinite; }
+  .ticker span { margin-right: 34px; }
+  .ticker .u { color: var(--green); } .ticker .d { color: var(--red); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* manifesto */
+  .manifesto { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.5rem, 4vw, 3.5rem); line-height: 1.15; letter-spacing: -.01em; max-width: 1100px; }
+  .manifesto .w { opacity: .14; transition: opacity .4s; }
+  .manifesto .w.on { opacity: 1; }
+  .manifesto .w.hl.on { color: var(--y); }
+  .marq { border-block: 2px solid #1a1a1a; transform: rotate(-1deg); padding: 22px 0; overflow: hidden; white-space: nowrap; background: var(--bg); }
+  .marq .tr { display: inline-block; animation: tick 40s linear infinite; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.4rem, 3.4vw, 2.6rem); }
+  .marq .tr span { margin-right: 40px; }
+  .marq .tr span:nth-child(3n+1) { color: var(--y); } .marq .tr span:nth-child(3n+2) { -webkit-text-stroke: 1.5px #fff; color: transparent; } .marq .tr span:nth-child(3n) { color: var(--p); }
+
+  /* featured cards */
+  .sec-h { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 20px; margin-bottom: 44px; }
+  .sec-h h2 { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; margin: 0; line-height: .9; }
+  .feat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+  .fc { grid-column: span 2; position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--ink); overflow: hidden; transition: border-color .3s, transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; min-height: 470px; }
+  .fc.big { grid-column: span 3; }
+  .fc:hover { border-color: var(--a); transform: translate(-6px, -6px); box-shadow: 12px 12px 0 var(--a); }
+  .fc .viz { height: 220px; position: relative; border-bottom: 1px solid var(--line); background: radial-gradient(400px 200px at 50% 120%, color-mix(in srgb, var(--a) 22%, transparent), transparent); }
+  .fc .viz svg, .fc .viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fc .bd { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+  .fc .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .fc .num { font-family: var(--display); font-weight: 900; font-size: 2.2rem; color: var(--a); line-height: 1; }
+  .fc .chip { color: var(--a); }
+  .fc h3 { font-size: clamp(1.25rem, 2.2vw, 1.75rem); text-transform: uppercase; transition: transform .3s; }
+  .fc:hover h3 { transform: skewX(-6deg); }
+  .fc p { font-size: 13px; color: var(--mute); margin: 0 0 20px; }
+  .fc .kp { display: flex; gap: 22px; margin: auto 0 18px; }
+  .fc .kp div { font-family: var(--display); font-weight: 800; font-size: 1.35rem; color: var(--ink); line-height: 1; }
+  .fc .kp small { display: block; font-family: var(--mono); font-weight: 400; font-size: 10px; letter-spacing: .15em; color: var(--mute); text-transform: uppercase; margin-top: 6px; }
+  .fc .go { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--mute); border-top: 1px solid var(--line); padding-top: 14px; }
+  .fc .go b { color: var(--a); transition: transform .3s; }
+  .fc:hover .go b { transform: translateX(8px); }
+  @media (max-width: 980px) { .fc, .fc.big { grid-column: span 3; } }
+  @media (max-width: 680px) { .fc, .fc.big { grid-column: span 6; } }
+
+  /* github grid */
+  .gh { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .gc { background: var(--bg); padding: 24px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; min-height: 220px; transition: background .25s; position: relative; }
+  .gc:hover { background: #101010; }
+  .gc .id { font-family: var(--display); font-weight: 900; font-size: 1.1rem; color: var(--c); }
+  .gc h4 { font-family: var(--display); font-size: 1.05rem; margin: 14px 0 8px; text-transform: uppercase; line-height: 1.2; }
+  .gc p { font-size: 12.5px; color: var(--mute); margin: 0 0 16px; }
+  .gc .meta { margin-top: auto; display: flex; gap: 16px; font-size: 11px; letter-spacing: .12em; color: var(--mute); text-transform: uppercase; align-items: center; }
+  .gc .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .gc .arr { position: absolute; top: 22px; right: 22px; color: var(--mute); transition: all .25s; }
+  .gc:hover .arr { color: var(--c); transform: translate(4px, -4px); }
+  .skel { background: linear-gradient(90deg, #0c0c0c, #151515, #0c0c0c); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+
+  /* numbers */
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .nums > div { background: var(--bg); padding: 34px 28px; transition: background .25s; }
+  .nums > div:hover { background: #0f0f0f; }
+  .nums .n { font-family: var(--display); font-weight: 900; font-size: clamp(3rem, 6vw, 4.6rem); line-height: 1; margin-bottom: 18px; }
+  .nums .t { font-size: 13px; color: var(--mute); }
+  .nums .egg { cursor: pointer; user-select: none; }
+
+  /* edge meter */
+  .edge { display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: center; }
+  @media (max-width: 860px) { .edge { grid-template-columns: 1fr; } }
+  .edge input[type=range] { width: 100%; }
+  .edge .big { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; }
+
+  /* button */
+  .dnp { text-align: center; }
+  .dnp button { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.4rem, 4vw, 3rem); padding: 26px 50px; background: var(--p); color: #000; border: 4px solid #fff; box-shadow: 12px 12px 0 var(--y); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+  .dnp button:hover { animation: wob .4s infinite; }
+  .dnp button:active { transform: translate(8px, 8px) scale(.96); box-shadow: 4px 4px 0 var(--y); }
+  @keyframes wob { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
+  .dnp .msg { margin: 34px auto 0; color: var(--mute); min-height: 24px; text-align: center; }
+  .burst { position: fixed; pointer-events: none; font-family: var(--display); font-weight: 900; z-index: 90; animation: burst 1.1s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+  /* dossier */
+  .dos { max-width: 980px; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .dos > div { background: var(--bg); display: grid; grid-template-columns: 180px 1fr; gap: 26px; padding: 28px; transition: background .25s; }
+  .dos > div:hover { background: #0f0f0f; }
+  .dos h4 { font-family: var(--display); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 0; }
+  .dos p { margin: 0; color: var(--mute); font-size: 14px; }
+  @media (max-width: 640px) { .dos > div { grid-template-columns: 1fr; gap: 8px; } }
+
+  /* say hi */
+  .hi h2 { font-size: clamp(3.6rem, 15vw, 12rem); font-weight: 900; text-transform: uppercase; letter-spacing: -.05em; line-height: .88; margin: 0 0 40px; cursor: pointer; user-select: none; }
+  .hi h2.shake { animation: wob .12s 6; }
+  .hi .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .sq { width: 68px; height: 68px; display: grid; place-items: center; border: 2px solid #ffffff33; background: #111; color: var(--y); transition: all .2s; text-decoration: none; }
+  .sq:hover { border-color: currentColor; box-shadow: 8px 8px 0 currentColor; transform: translate(-3px, -3px); }
+  .sq svg { width: 26px; height: 26px; }
+  .signbox { margin-top: 60px; border: 1px solid var(--line); background: var(--panel); padding: 28px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; max-width: 980px; }
+  .signbox h3 { margin: 0 0 6px; }
+  .signbox p { margin: 0; color: var(--mute); font-size: 13px; }
+  .btn.solid { background: var(--y); color: #000; border-color: var(--y); font-weight: 700; padding: 14px 22px; }
+  .btn.solid:hover { background: #fff; border-color: #fff; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  footer a { color: var(--mute); text-decoration: none; }
+  footer a:hover { color: var(--y); }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 30px); opacity: 0; z-index: 99; background: var(--y); color: #000; border: 2px solid #fff; padding: 12px 20px; font-family: var(--display); font-weight: 800; font-size: 12px; text-transform: uppercase; box-shadow: 8px 8px 0 var(--p); transition: all .35s; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  body.degen { animation: hue 4s linear infinite; }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="kprog"></div>
+<div class="kbar">
+  <a href="/" class="logo">GD<b>★</b></a>
+  <div class="nav"><a href="#lab">the lab</a><a href="#dossier">who</a><a href="#hi">say hi</a><a href="#signin" data-ks-signin>sign in</a></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="paths"></canvas>
+  <div class="wrap">
+    <div class="rot">quant · <span class="w" id="rot">probability</span></div>
+    <h1><span><span class="l">GOLD</span></span><span class="outline"><span class="l" style="animation-delay:.12s">DIGGER</span></span></h1>
+    <div class="hero-foot">
+      <p class="lede" style="margin:0">yes, that's the alias. <b style="color:#fff">kartikeya singh</b> runs the numbers. three theses, one RL agent that lost to a rule, and a desk of strategies that survived.</p>
+      <span class="tag">scroll down, there's more ↓</span>
+    </div>
+  </div>
+  <div class="ticker"><div class="tr" id="ticker"></div></div>
+</section>
+
+<!-- MANIFESTO -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow rv">01 /// the manifesto</div>
+    <p class="manifesto" id="manifesto">Markets are pure chaos. I don't predict them — I price the odds. No gurus, no candle astrology, no 'trust me bro'. Just probability, code, and a mildly unhealthy obsession with being right.</p>
+  </div>
+</section>
+<div class="marq"><div class="tr" id="marq"></div></div>
+
+<!-- LAB: featured -->
+<section id="lab">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div><div class="eyebrow">02 /// the lab</div><h2>Stuff I <span class="outline">Built</span></h2></div>
+      <p class="mute small" style="max-width:360px;margin:0">five hand-built pages, each designed around what's inside. interactive charts, live demos, the works. hover one.</p>
+    </div>
+    <div class="feat" id="feat"></div>
+  </div>
+</section>
+
+<!-- LAB: github -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div><div class="eyebrow" style="color:var(--c)">02.5 /// from github</div><h2 style="font-size:clamp(2rem,5vw,3.6rem)">Pulled <span class="outline" style="-webkit-text-stroke-color:var(--c)">Live</span></h2></div>
+      <p class="mute small" style="max-width:360px;margin:0">straight from my repos, refreshed every few minutes. each one opens its own playground — readme, files, notebooks.</p>
+    </div>
+    <div class="gh" id="gh"><div class="gc skel"></div><div class="gc skel"></div><div class="gc skel"></div></div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow rv">03 /// write that down. seriously.</div>
+    <div class="nums rv">
+      <div><div class="n" style="color:var(--y)"><span data-count="99.7" data-dec="1">0</span>%</div><div class="t">of my ideas die in backtests. the survivors pay rent.</div></div>
+      <div><div class="n" style="color:var(--p)">0</div><div class="t">patience for market 'gurus' and their candle astrology.</div></div>
+      <div><div class="n egg" style="color:var(--c)" id="inf" title="don't">∞</div><div class="t">espresso shots. statistically significant at p &lt; 0.001. (whatever you do, do not click the infinity.)</div></div>
+      <div><div class="n" style="color:var(--y)"><span data-count="1">0</span></div><div class="t">edge. that's all you ever need. mine stays sharpened.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EDGE TOY -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow rv">03.5 /// how much edge is enough?</div>
+    <div class="edge card rv">
+      <div>
+        <h3>Drag the edge. Watch 200 coin-flippers.</h3>
+        <p class="mute small">Each line is a trader betting 2% a flip for 500 flips. A tiny edge looks like nothing on one path, and like everything across many.</p>
+        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">win probability</label>
+        <div class="big" id="pv" style="color:var(--y)">51.0%</div>
+        <input type="range" id="pr" min="47" max="56" step=".5" value="51">
+        <div class="grid g2" style="margin-top:18px;gap:10px">
+          <div class="stat"><div class="n" id="pUp" style="font-size:1.8rem">—</div><div class="l">finish up</div></div>
+          <div class="stat"><div class="n" id="pMed" style="font-size:1.8rem;color:var(--ink)">—</div><div class="l">median result</div></div>
+        </div>
+      </div>
+      <div class="chart" id="edgeChart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUTTON -->
+<section class="dnp">
+  <div class="eyebrow rv" style="color:var(--mute)">04 /// moment of weakness</div>
+  <button id="dnp">do not press</button>
+  <p class="msg" id="dnpMsg">(it's just me)</p>
+</section>
+
+<!-- DOSSIER -->
+<section id="dossier">
+  <div class="wrap">
+    <div class="eyebrow rv">05 /// the dossier</div>
+    <h2 class="rv" style="font-size:clamp(2.4rem,7vw,5.4rem);text-transform:uppercase;font-weight:900;letter-spacing:-.04em">Who Is <span class="outline">This Guy?</span></h2>
+    <p class="mute rv" style="margin-bottom:40px">kartikeya singh. new delhi. somewhere between a quant, an analyst, and a cs student.</p>
+    <div class="dos rv">
+      <div><h4 style="color:var(--y)">the theses</h4><p>three papers, all interactive here: <a href="/p/paper-castles/">paper castles</a> (how 2008 was built), <a href="/p/markets-rewritten/">markets rewritten</a> (tokenised velocity in a thin market) and <a href="/p/what-didnt-work/">what didn't work</a> (an autopsy of 34 strategies). the first two are on SSRN.</p></div>
+      <div><h4 style="color:var(--p)">the double life</h4><p>second-year computer science at manipal jaipur. also an investment analyst at a wealth management firm — IPO valuations, grey-market pricing, real portfolios. the two halves keep each other honest.</p></div>
+      <div><h4 style="color:var(--c)">the toolkit</h4><p>mostly self-taught the quant pipeline: black-scholes and greeks, monte carlo, GARCH, pairs trading, credit risk (PD/LGD/EAD), and lately reinforcement learning. i learn things by building them and seeing where they break.</p></div>
+      <div><h4 style="color:var(--y)">the extras</h4><p>certified in yale's financial markets course. co-writing research on market structure with a strategist i respect. always have a few more projects half-built than i'd like to admit.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SAY HI -->
+<section id="hi" class="hi">
+  <div class="wrap">
+    <div class="eyebrow rv">06 /// the exit</div>
+    <h2 id="hiH">Say <span class="outline">Hi.</span></h2>
+    <div class="row">
+      <a class="sq" href="mailto:kartikeyasinghdec29@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
+      <a class="sq" style="color:var(--c)" href="https://www.linkedin.com/in/kartikeyasingh10066" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+      <a class="sq" style="color:var(--p)" href="https://github.com/sagasucksatlife1" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+      <p class="mute small" style="max-width:240px;margin:0 0 0 10px">always happy to talk markets, projects, or a good idea.</p>
+    </div>
+    <div class="signbox rv" id="signbox">
+      <div><h3 id="sbH">Sign the guestbook.</h3><p id="sbP">Leave your name and I'll know you stopped by. Takes five seconds, totally optional.</p></div>
+      <a class="btn solid" href="#signin" data-ks-signin>sign in →</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 gold digger — kartikeya singh</span><span>built with spite, caffeine &amp; a slightly positive sharpe</span><a href="/admin">owner ↗</a></div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="/_kit/kit.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+  const gauss = (r) => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2200); };
+
+  /* ---------- hero: Monte Carlo paths drawing forever ---------- */
+  const cv = $("#paths"), cx = cv.getContext("2d");
+  let W, H, paths = [];
+  const fit = () => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const spawn = () => { const cols = ["#e8ff00", "#ff007f", "#00f0ff", "#ffffff"]; return { y: H * (.35 + Math.random() * .3), x: 0, vol: 1.6 + Math.random() * 2.6, drift: (Math.random() - .48) * .25, c: cols[(Math.random() * 4) | 0], pts: [] }; };
+  fit(); addEventListener("resize", fit);
+  for (let i = 0; i < 14; i++) { const p = spawn(); p.x = -Math.random() * W; paths.push(p); }
+  const r2 = Math.random;
+  (function frame() {
+    cx.fillStyle = "rgba(5,5,5,.025)"; cx.fillRect(0, 0, W, H);
+    for (const p of paths) {
+      const nx = p.x + 1.6, ny = p.y - p.drift + gauss(r2) * p.vol;
+      if (p.x >= 0) { cx.strokeStyle = p.c; cx.globalAlpha = .75; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(nx, ny); cx.stroke(); }
+      p.x = nx; p.y = Math.max(20, Math.min(H - 60, ny));
+      if (p.x > W) Object.assign(p, spawn());
+    }
+    cx.globalAlpha = 1; requestAnimationFrame(frame);
+  })();
+
+  /* rotating word */
+  const words = ["probability", "volatility", "chaos", "convexity", "fat tails", "mean reversion"]; let wi = 0;
+  setInterval(() => { const e = $("#rot"); e.style.opacity = 0; setTimeout(() => { e.textContent = words[++wi % words.length]; e.style.opacity = 1; }, 250); }, 2200);
+  $("#rot").style.transition = "opacity .25s";
+
+  /* ticker */
+  const tk = [["NIFTY", 1], ["GOLD", 1], ["VIX", 0], ["SPY", 1], ["USDINR", 0], ["BTC", 1], ["TLT", 0], ["SHARPE", 1], ["GURUS", 0], ["CANDLE ASTROLOGY", 0], ["COFFEE", 1], ["ALPHA", 1]];
+  const tkHtml = tk.map(([n, u]) => { const ch = (Math.random() * 3.2).toFixed(2); return `<span>${n} <span class="${u ? "u" : "d"}">${u ? "▲" : "▼"} ${ch}%</span></span>`; }).join("");
+  $("#ticker").innerHTML = tkHtml + tkHtml;
+
+  /* manifesto word reveal */
+  const m = $("#manifesto"), hl = ["chaos.", "odds.", "probability,", "code,", "right."];
+  m.innerHTML = m.textContent.split(" ").map((w) => `<span class="w${hl.includes(w) ? " hl" : ""}">${w}</span>`).join(" ");
+  const ws = [...m.querySelectorAll(".w")];
+  const onScroll = () => { const r = m.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))); const n = Math.round(p * ws.length); ws.forEach((w, i) => w.classList.toggle("on", i < n)); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const mq = ["fuck around & find out", "pretty charts ≠ profits", "no candle astrology", "pressing $ won't print money", "price the odds", "the survivors pay rent"].map((t) => `<span>${t} ✦</span>`).join("");
+  $("#marq").innerHTML = mq + mq;
+
+  /* ---------- featured cards with live mini-visuals ---------- */
+  const F = [
+    { slug: "paper-castles", a: "#ff2d55", tag: "thesis · 2008", t: "Paper Castles", d: "How the 2008 crisis was built, card by card. Leverage lab, Fed timeline, the fall of the titans.", kp: [["30:1", "leverage"], ["3.3%", "to wipe out"]], viz: "castle", big: 1 },
+    { slug: "markets-rewritten", a: "#00f0ff", tag: "thesis · tokens", t: "Markets Rewritten", d: "Tokenised velocity in a thin market. India's runway to its liquidity ceiling: 9 years → 6.", kp: [["0.43", "LCI 2024"], ["9→6", "years"]], viz: "dots", big: 1 },
+    { slug: "what-didnt-work", a: "#e8ff00", tag: "thesis · 34", t: "What Didn't Work", d: "An autopsy of 34 systematic strategies: why each one died, and a live look-ahead demo.", kp: [["34", "strategies"], ["3.67", "fake sharpe"]], viz: "graves" },
+    { slug: "rl-trading", a: "#3dff8f", tag: "project · RL", t: "The Agent Lost to a Rule", d: "A PPO allocator vs a no-trade band, walk-forward at 1×–3× costs. The rule won.", kp: [["0.54", "agent"], ["0.82", "rule"]], viz: "race" },
+    { slug: "strategies", a: "#ff007f", tag: "desk · 6 live", t: "Strategy Desk", d: "The 6 strategies that survived. Pick one: equity, drawdown, holdout, thesis and code.", kp: [["0.90", "best sharpe"], ["6", "validated"]], viz: "equity" },
+  ];
+  const feat = $("#feat");
+  function svgEl(n, at) { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const k in at) e.setAttribute(k, at[k]); return e; }
+  const VIZ = {
+    castle(s, c, card) { // house of cards that collapses on hover
+      const cards = [];
+      const rows = 4, w = 34, h = 46;
+      for (let r = 0; r < rows; r++) { const n = rows - r; for (let k = 0; k < n; k++) { const x0 = 200 - n * w + k * w * 2 + w / 2, y0 = 200 - r * h; [-1, 1].forEach((sd) => { const l = svgEl("line", { x1: x0 + (sd < 0 ? 0 : w), y1: y0, x2: x0 + w / 2, y2: y0 - h + 4, stroke: c, "stroke-width": 3, "stroke-linecap": "round" }); l.style.transition = `transform 1s cubic-bezier(.5,0,.7,1) ${(rows - r) * 60 + k * 30}ms, opacity 1s`; l.style.transformBox = "fill-box"; l.style.transformOrigin = "50% 100%"; s.appendChild(l); cards.push(l); }); if (r < rows - 1 && k < n - 1) { const t = svgEl("line", { x1: x0 + w / 2, y1: y0 - h + 4, x2: x0 + w * 2.5, y2: y0 - h + 4, stroke: "#e8c26a", "stroke-width": 2 }); t.style.transition = "transform 1s, opacity 1s"; s.appendChild(t); cards.push(t); } } }
+      card.addEventListener("mouseenter", () => cards.forEach((l) => { l.style.transform = `translate(${(Math.random() - .5) * 120}px, ${60 + Math.random() * 80}px) rotate(${(Math.random() - .5) * 160}deg)`; l.style.opacity = .25; }));
+      card.addEventListener("mouseleave", () => cards.forEach((l) => { l.style.transform = ""; l.style.opacity = 1; }));
+    },
+    dots(s, c) { // 5,000 firms -> liquidity pulled into the core
+      const pts = []; for (let i = 0; i < 180; i++) { const core = i < 12, ang = Math.random() * Math.PI * 2, rad = core ? Math.random() * 22 : 40 + Math.random() * 140; const d = svgEl("circle", { cx: 200 + Math.cos(ang) * rad * 1.4, cy: 110 + Math.sin(ang) * rad * .55, r: core ? 4 : 1.6, fill: core ? c : "#666" }); s.appendChild(d); pts.push({ d, ang, rad, core }); }
+      let t = 0; (function f() { t += .006; pts.forEach((p, i) => { if (p.core) return; const pull = (Math.sin(t + i) + 1) / 2; const rr = p.rad * (1 - .35 * pull); p.d.setAttribute("cx", 200 + Math.cos(p.ang + t * .3) * rr * 1.4); p.d.setAttribute("cy", 110 + Math.sin(p.ang + t * .3) * rr * .55); p.d.setAttribute("fill", pull > .85 ? c : "#555"); }); requestAnimationFrame(f); })();
+    },
+    graves(s, c) { // 34 headstones, a few survive
+      for (let i = 0; i < 34; i++) { const col = i % 17, row = (i / 17) | 0, x = 14 + col * 22.6, y = 70 + row * 80, alive = [4, 11, 20, 27].includes(i); const g = svgEl("path", { d: `M${x} ${y + 50}v-32a8 8 0 0 1 16 0v32z`, fill: alive ? c : "#1c1c1c", stroke: alive ? c : "#444" }); g.style.transition = `transform .5s ${i * 25}ms`; g.style.transformBox = "fill-box"; g.style.transformOrigin = "50% 100%"; g.style.transform = "scaleY(0)"; s.appendChild(g); K.onView(s, () => (g.style.transform = "")); }
+    },
+    race(s, c) { // agent vs rule equity
+      const mk = (mu, sd, seed) => { let r = (q => () => (q = (q * 16807) % 2147483647) / 2147483647)(seed), y = 170, d = `M0 ${y}`; for (let x = 4; x <= 400; x += 4) { y -= mu + gauss(r) * sd; d += `L${x} ${y.toFixed(1)}`; } return d; };
+      const p1 = svgEl("path", { d: mk(.28, 3, 11), fill: "none", stroke: "#666", "stroke-width": 2 }), p2 = svgEl("path", { d: mk(.42, 2.2, 5), fill: "none", stroke: c, "stroke-width": 2.5 });
+      s.append(p1, p2); s.append(Object.assign(svgEl("text", { x: 8, y: 20, fill: c, "font-size": 12, "font-family": "JetBrains Mono" }), { textContent: "rule 0.82" }), Object.assign(svgEl("text", { x: 8, y: 36, fill: "#888", "font-size": 12, "font-family": "JetBrains Mono" }), { textContent: "agent 0.54" }));
+      K.onView(s, () => { K.drawIn(p1, 2200); K.drawIn(p2, 2200); });
+    },
+    equity(s, c) { // a live-ish trend equity with drawdown
+      let r = (q => () => (q = (q * 16807) % 2147483647) / 2147483647)(3), y = 180, d = "M0 180", lo = "", peak = 180;
+      const ys = []; for (let x = 0; x <= 400; x += 3) { y -= .35 + gauss(r) * 2.6; ys.push([x, y]); }
+      d = "M" + ys.map(([x, y]) => `${x} ${y.toFixed(1)}`).join("L");
+      const area = svgEl("path", { d: d + "L400 220L0 220z", fill: c, opacity: .12 }), ln = svgEl("path", { d, fill: "none", stroke: c, "stroke-width": 2.5 });
+      s.append(area, ln); [60, 110, 160].forEach((gy) => s.insertBefore(svgEl("line", { x1: 0, x2: 400, y1: gy, y2: gy, stroke: "#222" }), area));
+      K.onView(s, () => K.drawIn(ln, 2000));
+    },
+  };
+  F.forEach((f, i) => { const a = document.createElement("a"); a.className = "fc rv" + (f.big ? " big" : ""); a.href = `/p/${f.slug}/`; a.style.setProperty("--a", f.a);
+    a.innerHTML = `<div class="viz"><svg viewBox="0 0 400 220" preserveAspectRatio="none"></svg></div><div class="bd"><div class="top"><span class="num">P-${String(i + 1).padStart(2, "0")}</span><span class="chip">${f.tag}</span></div><h3>${f.t}</h3><p>${f.d}</p><div class="kp">${f.kp.map(([n, l]) => `<div>${n}<small>${l}</small></div>`).join("")}</div><div class="go"><span>enter</span><b>→</b></div></div>`;
+    feat.appendChild(a); VIZ[f.viz](a.querySelector("svg"), f.a, a); });
+
+  /* ---------- github projects ---------- */
+  const LC = { Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", Java: "#b07219", "C++": "#f34b7d" };
+  const esc = (t) => String(t ?? "").replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch]));
+  fetch("/api/projects").then((r) => r.json()).then((list) => {
+    const g = list.filter((p) => !p.static), host = $("#gh");
+    if (!g.length) { host.innerHTML = `<div class="gc"><p>GitHub is taking a nap. Try again in a minute.</p></div>`; return; }
+    host.innerHTML = g.map((p, i) => { const gh = p.github || {}, lang = gh.language || (gh.topics || [])[0] || "code";
+      return `<a class="gc" href="/p/${esc(p.slug)}/"><span class="arr">↗</span><span class="id">G-${String(i + 1).padStart(2, "0")}</span><h4>${esc(p.title || gh.name)}</h4><p>${esc(p.tagline || gh.description || "")}</p><div class="meta"><span><span class="dot" style="background:${LC[lang] || "#888"}"></span>${esc(lang)}</span>${gh.stars ? `<span>★ ${gh.stars}</span>` : ""}${gh.updated_at || gh.pushed_at ? `<span>${new Date(gh.pushed_at || gh.updated_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>` : ""}</div></a>`; }).join("");
+  }).catch(() => { $("#gh").innerHTML = `<div class="gc"><p>Couldn't reach GitHub right now.</p></div>`; });
+
+  /* ---------- edge toy ---------- */
+  let edgeChart;
+  function sim(p) {
+    const r = (q => () => (q = (q * 16807) % 2147483647) / 2147483647)(42), N = 200, T = 500, finals = [], series = [];
+    for (let i = 0; i < N; i++) { let w = 100; const ys = [100]; for (let t = 1; t <= T; t++) { w *= r() < p ? 1.02 : .98; if (t % 5 === 0) ys.push(w); } finals.push(w); if (i < 40) series.push(ys); }
+    finals.sort((a, b) => a - b);
+    return { series, up: finals.filter((f) => f > 100).length / N, med: finals[N >> 1] };
+  }
+  function drawEdge() {
+    const p = +$("#pr").value / 100, s = sim(p), x = s.series[0].map((_, i) => i * 5);
+    $("#pv").textContent = (p * 100).toFixed(1) + "%"; $("#pv").style.color = p > .5 ? "var(--green)" : p < .5 ? "var(--red)" : "var(--y)";
+    $("#pUp").textContent = Math.round(s.up * 100) + "%"; $("#pMed").textContent = (s.med >= 100 ? "+" : "") + (s.med - 100).toFixed(0) + "%";
+    const col = p > .5 ? "#3dff8f" : p < .5 ? "#ff3b3b" : "#e8ff00";
+    const ser = s.series.map((y, i) => ({ name: "path " + (i + 1), x, y, color: col, width: 1 }));
+    ser.push({ name: "start", x, y: x.map(() => 100), color: "#fff", width: 1, dash: "4 4" });
+    if (!edgeChart) edgeChart = K.line($("#edgeChart"), { series: ser, logY: true, h: 320, hover: false, yFmt: (v) => v.toFixed(0) });
+    else edgeChart.update(ser, false);
+  }
+  $("#pr").addEventListener("input", drawEdge); drawEdge();
+
+  /* ---------- do not press ---------- */
+  const msgs = ["told you you'd press it.", "again? fair enough.", "this button genuinely does nothing.", "okay, you're persistent. i respect that.", "fine — curiosity is the whole job, really.", "still here? alright.", "go click a project card instead. that's the good stuff.", "the button's done talking now."];
+  let pc = 0;
+  $("#dnp").addEventListener("click", (e) => { $("#dnpMsg").textContent = msgs[Math.min(pc++, msgs.length - 1)];
+    for (let i = 0; i < 14; i++) { const b = document.createElement("span"); b.className = "burst"; b.textContent = ["$", "%", "σ", "∑", "★"][i % 5]; b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${["#e8ff00", "#ff007f", "#00f0ff"][i % 3]};font-size:${18 + Math.random() * 20}px;--dx:${(Math.random() - .5) * 400}px;--dy:${(Math.random() - .7) * 300}px;--r:${(Math.random() - .5) * 360}deg`; document.body.appendChild(b); setTimeout(() => b.remove(), 1200); } });
+
+  /* ---------- eggs ---------- */
+  $("#inf").addEventListener("click", () => { document.body.classList.toggle("degen"); toast(document.body.classList.contains("degen") ? "degen mode on. enjoy the colors." : "degen mode off. back to normal."); });
+  $("#hiH").addEventListener("dblclick", (e) => { const h = e.currentTarget; h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake"); toast("okay okay, i'm listening."); });
+  const kon = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let ki = 0;
+  addEventListener("keydown", (e) => { ki = e.key === kon[ki] ? ki + 1 : 0; if (ki === kon.length) { ki = 0; toast("it's raining liquidity. carry on."); for (let i = 0; i < 40; i++) setTimeout(() => { const b = document.createElement("span"); b.className = "burst"; b.textContent = "$"; b.style.cssText = `left:${Math.random() * innerWidth}px;top:-30px;color:#e8ff00;font-size:28px;--dx:0px;--dy:${innerHeight + 60}px;--r:${(Math.random() - .5) * 90}deg;animation-duration:2.2s`; document.body.appendChild(b); setTimeout(() => b.remove(), 2300); }, i * 50); } });
+
+  /* signed-in guestbook state */
+  addEventListener("ks:visitor", (e) => { const v = e.detail; if (v && v.name) { $("#sbH").textContent = `Hey ${v.name} 👋`; $("#sbP").textContent = "You're on the guestbook. Thanks for stopping by."; } });
+
+  K.init();
+})();
+</script>
+<script src="/_kit/track.js" defer></script>
 </body>
 </html>
