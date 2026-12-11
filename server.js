@@ -25,16 +25,19 @@ const bySlug = (slug) => PROJECTS.find((p) => p.slug === slug);
 
 // ---------- JSON API ----------
 
+// Health check: hit /api/health to see if the GitHub token is still alive
+app.get("/api/health", (req, res) => res.json({ ok: true, github: gh.status() }));
+
 // All curated projects, enriched with live GitHub data
 app.get("/api/projects", async (req, res) => {
   try {
     const out = await Promise.all(
       PROJECTS.map(async (p) => {
-        const repo = await gh.getRepo(p.repo);
+        const repo = await gh.getRepo(p.repo).catch(() => null);
         return { ...p, github: repo, hasCustomFrontend: hasFrontend(p.slug) };
       })
     );
-    res.json(out);
+    res.json(out.filter((p) => p.github)); // hide repos that were deleted/renamed/made private
   } catch (e) {
     res.status(502).json({ error: e.message });
   }
@@ -50,6 +53,7 @@ app.get("/api/projects/:slug", async (req, res) => {
       gh.getReadme(p.repo),
       gh.getLanguages(p.repo),
     ]);
+    if (!repo) return res.status(404).json({ error: `repo ${p.repo} not found on GitHub` });
     res.json({
       ...p,
       github: repo,
@@ -68,6 +72,7 @@ app.get("/api/projects/:slug/tree", async (req, res) => {
   if (!p) return res.status(404).json({ error: "unknown project" });
   try {
     const repo = await gh.getRepo(p.repo);
+    if (!repo) return res.status(404).json({ error: "repo not found on GitHub" });
     res.json(await gh.getTree(p.repo, repo.default_branch));
   } catch (e) {
     res.status(502).json({ error: e.message });
@@ -111,6 +116,7 @@ app.get("/p/:slug", async (req, res) => {
   if (!p) return res.status(404).send("Unknown project");
   try {
     const repo = await gh.getRepo(p.repo);
+    if (!repo) return res.status(404).send(`Repo ${p.repo} not found on GitHub (renamed, deleted or private?)`);
     const [readme, tree] = await Promise.all([
       gh.getReadme(p.repo),
       gh.getTree(p.repo, repo.default_branch),

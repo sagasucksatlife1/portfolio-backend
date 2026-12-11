@@ -4,6 +4,17 @@
 // is served at /p/<slug>/. If not, the backend falls back to the default
 // auto-generated project page (README + file tree + meta).
 module.exports = [
+  // tagline left empty -> site uses the repo's GitHub description automatically
+  { repo: "GD_NEXUS", slug: "gd-nexus", title: "GD Nexus", tagline: "", frontend: null },
+  { repo: "rl_trading", slug: "rl-trading", title: "RL Trading Agent", tagline: "", frontend: null },
+  { repo: "gigtrack", slug: "gigtrack", title: "GigTrack", tagline: "", frontend: null },
+  {
+    repo: "kartikeya_2427030745_predictive_project",
+    slug: "predictive-project",
+    title: "Predictive Modelling Project",
+    tagline: "",
+    frontend: null,
+  },
   {
     repo: "QuantProjects",
     slug: "quantprojects",
@@ -18,5 +29,6 @@ module.exports = [
     tagline: "FastAPI + SQLite, deployed on Render/Vercel — built for ThriveITI",
     frontend: null,
   },
+  { repo: "GOLD_DIGGER", slug: "gold-digger", title: "Gold Digger", tagline: "", frontend: null },
   // Add new projects here. That's it. Backend handles the rest.
 ];
