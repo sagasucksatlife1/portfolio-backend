@@ -2,7 +2,7 @@
 const fetch = require("node-fetch");
 
 const GH_USER = process.env.GH_USER || "sagasucksatlife1";
-let GH_TOKEN = process.env.GH_TOKEN || ""; // optional: raises rate limit 60/hr -> 5000/hr
+let GH_TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || ""; // optional: raises rate limit 60/hr -> 5000/hr
 let tokenStatus = GH_TOKEN ? "configured" : "none"; // configured | ok | expired | none
 const CACHE_TTL = (process.env.CACHE_TTL_MIN ? +process.env.CACHE_TTL_MIN : 10) * 60 * 1000;
 
