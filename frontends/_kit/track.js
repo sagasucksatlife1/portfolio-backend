@@ -15,8 +15,8 @@
   let v = ls.get(KEY), shownAt = Date.now(), current = here();
 
   async function ensure() {
-    if (v && v.token) return v;
-    try { v = await post("/api/visit/hello", {}); if (v && v.token) ls.set(KEY, v); } catch {}
+    if (v && v.token && v.name) return v;
+    try { const r = await post("/api/visit/hello", { token: v && v.token }); if (r && r.token) { v = r; ls.set(KEY, v); paint(); } } catch {}
     return v;
   }
   async function view(prev, ms) {
@@ -78,7 +78,7 @@
       document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
       const c2 = () => { d.classList.remove("on"); if (bg) { bg.classList.remove("on"); setTimeout(() => bg.remove(), 400); } setTimeout(() => d.remove(), 500); };
       d.querySelector(".x").onclick = d.querySelector(".skip").onclick = c2; if (bg) bg.onclick = c2;
-      d.querySelector(".out").onclick = () => { v = { token: v.token }; ls.set(KEY, v); ls.set(DISMISS, Date.now()); paint(); c2(); };
+      d.querySelector(".out").onclick = () => { try { localStorage.removeItem(KEY); } catch {} fetch("/api/visit/logout", { method: "POST" }).finally(() => location.reload()); };
       return;
     }
     d.innerHTML = `<button class="x" aria-label="Close">×</button><h4>Who's visiting?</h4><p>I like knowing who reads this. Leave your name and you'll be on my list. It's optional.</p>
@@ -121,7 +121,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
   const dismissed = ls.get(DISMISS);
   const signedIn = v && v.name;
-  // Ask politely: after 15s on the first page, at most once a week if dismissed.
-  if (!signedIn && (!dismissed || Date.now() - dismissed > 7 * 864e5)) setTimeout(() => { if (!(v && v.name)) card(false); }, 15000);
+  // (no pop-up any more: the server makes everyone sign in before the site loads)
   window.ksSayHi = () => card(true); // e.g. <a onclick="ksSayHi()">
 })();

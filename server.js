@@ -28,6 +28,8 @@ app.get(["/admin", "/admin/"], (req, res) => {
   res.setHeader("X-Robots-Tag", "noindex");
   res.sendFile(path.join(__dirname, "frontends", "admin", "index.html"));
 });
+// Everyone signs in before seeing anything (admin + the sign-in page's own assets excepted)
+app.use(analytics.gate);
 const PORT = process.env.PORT || 3000;
 const FRONTENDS = path.join(__dirname, "frontends");
 
@@ -186,7 +188,7 @@ app.get("/p/:slug/download", async (req, res) => {
 });
 
 // Visitor sign-in: opens the sign-in window on the landing page
-app.get(["/login", "/signin"], (req, res) => res.redirect("/#signin"));
+app.get(["/login", "/signin"], (req, res) => res.redirect("/"));
 
 // Landing: serve /frontends/landing if it exists, else JSON index of projects
 if (fs.existsSync(path.join(FRONTENDS, "landing"))) {

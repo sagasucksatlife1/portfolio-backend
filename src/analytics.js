@@ -7,6 +7,9 @@
 // Env:
 //   ADMIN_PASSWORD   required to open /admin
 //   SESSION_SECRET   optional; signs tokens/cookies (defaults to ADMIN_PASSWORD)
+//   RESEND_API_KEY + NOTIFY_EMAIL   optional; email you on every sign-in and every message (resend.com)
+//
+// Every page needs a visitor sign-in first (gate below). The visitor cookie is ks_v.
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -123,6 +126,46 @@ function tooMany(ip) {
   attempts.set(ip, a); return a.length >= 8;
 }
 
+/* ------------------------------------------------------------ notifications */
+// Email you through Resend (free tier is plenty). Without the env vars it only logs.
+const escH = (t) => String(t ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+async function notify(subject, lines) {
+  const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
+  console.log(`[notify] ${subject}`);
+  if (!key || !to) return;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.NOTIFY_FROM || "kartikeyasingh.in <onboarding@resend.dev>",
+        to: to.split(",").map((x) => x.trim()),
+        subject,
+        html: `<div style="font-family:monospace;font-size:14px;line-height:1.6">${lines.filter(Boolean).map(([k, v]) => `<b>${escH(k)}:</b> ${escH(v).replace(/\n/g, "<br>")}`).join("<br>")}<br><br><a href="https://kartikeyasingh.in/admin">Open the dashboard →</a></div>`,
+      }),
+    });
+    if (!r.ok) console.error("[notify] resend", r.status, await r.text());
+  } catch (e) { console.error("[notify]", e.message); }
+}
+
+/* --------------------------------------------------------- visitor session */
+const VCOOKIE = "ks_v";
+function visitor(req) { const t = readToken(cookies(req)[VCOOKIE]); return t && t.vid && t.vid.startsWith("v_") ? t : null; }
+function setVisitorCookie(req, res, token) {
+  const secure = req.secure || req.headers["x-forwarded-proto"] === "https";
+  res.append("Set-Cookie", `${VCOOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${secure ? "; Secure" : ""}`);
+}
+// Paths anyone can load without signing in: the sign-in page's own needs, and your admin.
+const OPEN = [/^\/api\/visit\//, /^\/api\/admin\//, /^\/admin\/?$/, /^\/api\/health$/, /^\/_kit\//, /^\/favicon\.svg$/, /^\/icons\.svg$/, /^\/robots\.txt$/];
+const SIGNIN_PAGE = path.join(__dirname, "..", "frontends", "signin", "index.html");
+function gate(req, res, next) {
+  if (OPEN.some((re) => re.test(req.path)) || visitor(req)) return next();
+  if (req.path.startsWith("/api/")) return res.status(401).json({ error: "sign in first", signin: "/" });
+  if (req.method !== "GET" && req.method !== "HEAD") return res.status(401).end();
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).sendFile(SIGNIN_PAGE);
+}
+
 /* ------------------------------------------------------------------ router */
 const r = express.Router();
 r.use(express.json({ limit: "8kb" }));
@@ -133,7 +176,8 @@ const fail = (res, e) => { console.error("[analytics]", e.message); res.status(5
 // Anonymous visitor id for people who skip sign-in. Signed so nobody can forge someone else's id.
 r.post("/api/visit/hello", async (req, res) => {
   try {
-    const b = parse(req), old = readToken(b.token);
+    const b = parse(req), old = readToken(b.token), me = visitor(req);
+    if (me) return res.json({ token: makeToken({ vid: me.vid, name: me.name }), vid: me.vid, name: me.name });
     if (old && old.vid) return res.json({ token: b.token, vid: old.vid, name: old.name || null });
     const o = origin(req), d = device(o.ua);
     const vid = "a_" + crypto.randomBytes(8).toString("hex"), now = Date.now();
@@ -183,9 +227,48 @@ r.post("/api/visit/login", async (req, res) => {
       ["LPUSH", "activity", JSON.stringify({ t: now, vid, name, org, type: "login", country: o.country, device: `${d.kind} · ${d.os} · ${d.browser}` })],
       ["LTRIM", "activity", 0, MAX_ACTIVITY - 1],
     ]);
-    res.json({ token: makeToken({ vid, name }), vid, name });
+    const msg = clip(b.message, 2000);
+    if (msg) await saveMessage({ vid, name, email, org, message: msg, o, d });
+    const token = makeToken({ vid, name });
+    setVisitorCookie(req, res, token);
+    const [rec] = await redis([["HGETALL", key]]); const R = toObj(rec);
+    notify(`${Number(R.logins) > 1 ? "Signed in again" : "New sign-in"}: ${name}${org ? ` (${org})` : ""}`, [
+      ["Name", name], ["Email", email], org && ["Company", org], msg && ["Message", msg],
+      ["From", [o.city, o.country].filter(Boolean).join(", ") || "unknown"], ["Device", `${d.kind} · ${d.os} · ${d.browser}`],
+      ["Visits", R.logins], o.referrer && ["Came from", o.referrer],
+    ]);
+    res.json({ token, vid, name, org });
   } catch (e) { fail(res, e); }
 });
+
+async function saveMessage({ vid, name, email, org, message, o, d }) {
+  const now = Date.now();
+  const m = { t: now, vid, name, email, org, message, country: o.country, city: o.city, device: `${d.kind} · ${d.os} · ${d.browser}` };
+  await redis([
+    ["LPUSH", "messages", JSON.stringify(m)], ["LTRIM", "messages", 0, 1999], ["INCR", "stats:messages"],
+    ["HINCRBY", `viewer:${vid}`, "messages", 1],
+    ["LPUSH", "activity", JSON.stringify({ t: now, vid, name, org, type: "message", text: message.slice(0, 140) })],
+    ["LTRIM", "activity", 0, MAX_ACTIVITY - 1],
+  ]);
+}
+
+// "Say hi" form: a message from a signed-in visitor. Lands in /admin → Messages and in your email.
+r.post("/api/visit/message", async (req, res) => {
+  try {
+    const me = visitor(req); if (!me) return res.status(401).json({ error: "Please sign in first." });
+    const message = clip(parse(req).message, 2000);
+    if (message.length < 2) return res.status(400).json({ error: "Write something first." });
+    const ip = origin(req).ip; if (tooMany("msg:" + ip)) return res.status(429).json({ error: "That's a lot of messages. Try again later." });
+    attempts.get("msg:" + ip).push(Date.now());
+    const [rec] = await redis([["HGETALL", `viewer:${me.vid}`]]); const v = toObj(rec);
+    const o = origin(req), d = device(o.ua);
+    await saveMessage({ vid: me.vid, name: v.name || me.name, email: v.email || "", org: v.org || "", message, o, d });
+    notify(`New message from ${v.name || me.name}`, [["Name", v.name || me.name], ["Email", v.email], v.org && ["Company", v.org], ["Message", message]]);
+    res.json({ ok: true });
+  } catch (e) { fail(res, e); }
+});
+
+r.post("/api/visit/logout", (req, res) => { res.append("Set-Cookie", `${VCOOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`); res.json({ ok: true }); });
 
 // Page view, plus time spent on the page the visitor just left (capped at 30 min).
 r.post("/api/visit/track", async (req, res) => {
@@ -232,13 +315,14 @@ r.get("/api/admin/me", (req, res) => res.json({ admin: isAdmin(req), configured:
 r.get("/api/admin/data", async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: "not signed in" });
   try {
-    const [vids, views, logins, pv, pt, act, refs] = await redis([
+    const [vids, views, logins, pv, pt, act, refs, msgs] = await redis([
       ["ZRANGE", "viewers", 0, -1, "REV"], ["GET", "stats:views"], ["GET", "stats:logins"],
       ["HGETALL", "page_views"], ["HGETALL", "page_time"], ["LRANGE", "activity", 0, 499], ["HGETALL", "referrers"],
+      ["LRANGE", "messages", 0, 1999],
     ]);
     const list = (vids || []).slice(0, 2000);
     const viewers = list.length ? (await redis(list.map((v) => ["HGETALL", `viewer:${v}`]))).map(toObj).filter((v) => v.vid && !v.merged_into) : [];
-    for (const v of viewers) for (const k of ["first_seen", "last_seen", "last_login", "logins", "views", "time_ms"]) v[k] = Number(v[k] || 0);
+    for (const v of viewers) for (const k of ["first_seen", "last_seen", "last_login", "logins", "views", "time_ms", "messages"]) v[k] = Number(v[k] || 0);
     const dates = []; for (let i = DAYS - 1; i >= 0; i--) dates.push(day(Date.now() - i * 864e5));
     const per = await redis(dates.flatMap((d) => [["GET", `day:${d}:views`], ["GET", `day:${d}:logins`], ["SCARD", `day:${d}:uniq`]]));
     const daily = dates.map((d, i) => ({ date: d, views: Number(per[3 * i] || 0), logins: Number(per[3 * i + 1] || 0), unique: Number(per[3 * i + 2] || 0) }));
@@ -251,8 +335,10 @@ r.get("/api/admin/data", async (req, res) => {
       viewers, pages, daily,
       referrers: Object.entries(R).map(([host, n]) => ({ host, n: Number(n) })).sort((a, b) => b.n - a.n),
       activity: (act || []).map((s) => { try { return JSON.parse(s); } catch { return null; } }).filter(Boolean),
+      messages: (msgs || []).map((s) => { try { return JSON.parse(s); } catch { return null; } }).filter(Boolean),
+      email_alerts: !!(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL),
     });
   } catch (e) { fail(res, e); }
 });
 
-module.exports = { router: r, storageKind };
+module.exports = { router: r, gate, storageKind };

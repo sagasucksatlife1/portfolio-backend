@@ -38,6 +38,14 @@ Edit `projects.config.js`. Add `{ repo, slug, title, tagline }`. Done.
     analytics go to `data/analytics.json`, which Render wipes on every deploy. The GD_NEXUS
     Upstash store works; keys here are prefixed `ks:`.
 
+## Visitor sign-in, messages, and where the data goes
+- Every page asks for a name and email before it opens (the server enforces it; see `gate` in `src/analytics.js`).
+  `/admin` and the sign-in page's own files are the only things open without it.
+- Sign-ins, page views, and "Say hi" messages are stored in Upstash Redis (keys prefixed `ks:`).
+- Read them at `/admin` (password `ADMIN_PASSWORD`). That page also has CSV downloads.
+- Email alerts on each sign-in and message: set `RESEND_API_KEY` (from resend.com) and
+  `NOTIFY_EMAIL` (where to send them). Optional `NOTIFY_FROM` once you verify a domain on Resend.
+
 ## Deploy (Render)
 New Web Service -> connect repo -> build `npm install` -> start `npm start`.
 Env vars: `GH_USER=sagasucksatlife1`, `GH_TOKEN=<your token>`, plus the analytics vars above.

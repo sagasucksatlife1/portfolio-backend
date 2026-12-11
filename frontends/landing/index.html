@@ -257,10 +257,15 @@
       <a class="sq" style="color:var(--p)" href="https://github.com/sagasucksatlife1" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
       <p class="mute small" style="max-width:240px;margin:0 0 0 10px">always happy to talk markets, projects, or a good idea.</p>
     </div>
-    <div class="signbox rv" id="signbox">
-      <div><h3 id="sbH">Sign the guestbook.</h3><p id="sbP">Leave your name and I'll know you stopped by. Takes five seconds, totally optional.</p></div>
-      <a class="btn solid" href="#signin" data-ks-signin>sign in →</a>
-    </div>
+    <form class="signbox rv" id="hiForm" style="display:block">
+      <h3 id="sbH">Say hi.</h3>
+      <p id="sbP" style="margin-bottom:16px">Write me anything: a question, an idea, an offer. It comes straight to me.</p>
+      <textarea id="hiMsg" rows="4" maxlength="2000" placeholder="hey kartikeya, ..." style="width:100%;background:#111;border:1px solid #2a2a2a;color:#fff;padding:14px;font:inherit;font-size:14px;outline:none;resize:vertical"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">
+        <span class="small" id="hiErr" style="color:var(--mute)"></span>
+        <button class="btn solid" id="hiGo">send →</button>
+      </div>
+    </form>
   </div>
 </section>
 <footer><div class="wrap"><span>© 2026 gold digger — kartikeya singh</span><span>built with spite, caffeine &amp; a slightly positive sharpe</span><a href="/admin">owner ↗</a></div></footer>
@@ -399,7 +404,18 @@
   addEventListener("keydown", (e) => { ki = e.key === kon[ki] ? ki + 1 : 0; if (ki === kon.length) { ki = 0; toast("it's raining liquidity. carry on."); for (let i = 0; i < 40; i++) setTimeout(() => { const b = document.createElement("span"); b.className = "burst"; b.textContent = "$"; b.style.cssText = `left:${Math.random() * innerWidth}px;top:-30px;color:#e8ff00;font-size:28px;--dx:0px;--dy:${innerHeight + 60}px;--r:${(Math.random() - .5) * 90}deg;animation-duration:2.2s`; document.body.appendChild(b); setTimeout(() => b.remove(), 2300); }, i * 50); } });
 
   /* signed-in guestbook state */
-  addEventListener("ks:visitor", (e) => { const v = e.detail; if (v && v.name) { $("#sbH").textContent = `Hey ${v.name} 👋`; $("#sbP").textContent = "You're on the guestbook. Thanks for stopping by."; } });
+  addEventListener("ks:visitor", (e) => { const v = e.detail; if (v && v.name) $("#sbH").textContent = `Say hi, ${String(v.name).split(" ")[0]}.`; });
+  $("#hiForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = $("#hiMsg").value.trim(), er = $("#hiErr"), b = $("#hiGo");
+    if (msg.length < 2) { er.style.color = "var(--red)"; er.textContent = "write something first."; return; }
+    b.disabled = true; b.textContent = "sending…";
+    try {
+      const r = await fetch("/api/visit/message", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) }).then((x) => x.json());
+      if (r.error) throw new Error(r.error);
+      $("#hiMsg").value = ""; er.style.color = "var(--green)"; er.textContent = "sent. i'll get back to you."; toast("message sent ✓");
+    } catch (x) { er.style.color = "var(--red)"; er.textContent = x.message || "couldn't send. try again."; }
+    b.disabled = false; b.textContent = "send →";
+  });
 
   K.init();
 })();

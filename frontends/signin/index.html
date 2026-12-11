@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — GOLD DIGGER · Kartikeya Singh</title>
+<meta name="description" content="Kartikeya Singh — quant, analyst, and CS student. Three theses, an RL agent, a strategy desk. Sign in to enter.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  body { min-height: 100vh; background: radial-gradient(900px 600px at 80% 0%, #1d1f00 0%, #050505 60%); overflow: hidden; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .5; }
+  .page { position: relative; z-index: 2; min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(30px, 6vw, 90px); padding: 90px clamp(18px, 6vw, 90px) 60px; }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; padding-top: 80px; } body { overflow: auto; } .inside { display: none; } }
+  .logo { position: fixed; top: 22px; left: clamp(18px, 4vw, 48px); z-index: 3; font-family: var(--display); font-weight: 900; font-size: 20px; color: #fff; text-decoration: none; }
+  .logo b { color: var(--y); }
+  h1 { font-size: clamp(3.2rem, 10vw, 8.5rem); line-height: .86; letter-spacing: -.045em; margin: 0 0 26px; text-transform: uppercase; }
+  h1 .outline { -webkit-text-stroke: 2px #fff; }
+  .l { display: inline-block; transform: translateY(100%); opacity: 0; animation: up .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes up { to { transform: none; opacity: 1; } }
+  .inside { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; max-width: 560px; }
+  .inside li { display: flex; gap: 14px; align-items: baseline; font-size: 13px; color: var(--mute); opacity: 0; transform: translateX(-14px); animation: up .6s forwards; }
+  .inside b { font-family: var(--display); font-size: 12px; color: var(--a); min-width: 44px; }
+  .inside span { color: #ddd; }
+  .box { background: #0b0b0c; border: 1px solid var(--y); box-shadow: 14px 14px 0 var(--p); padding: clamp(22px, 3vw, 36px); max-width: 480px; width: 100%; justify-self: center; opacity: 0; animation: up .8s .25s forwards; transform: translateY(20px); }
+  .box h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 8px; }
+  .box p.sub { color: var(--mute); font-size: 13px; margin: 0 0 22px; }
+  .box label { display: block; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); margin: 14px 0 6px; }
+  .box label i { font-style: normal; color: #555; letter-spacing: .1em; }
+  .box input, .box textarea { width: 100%; background: #111; border: 1px solid #2a2a2a; color: #fff; padding: 12px 14px; font: inherit; font-size: 14px; outline: none; transition: border-color .2s; resize: vertical; }
+  .box input:focus, .box textarea:focus { border-color: var(--y); }
+  .box button { width: 100%; margin-top: 20px; background: var(--y); color: #000; border: 0; padding: 16px; font-family: var(--display); font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: transform .15s, background .2s; }
+  .box button:hover { background: #fff; }
+  .box button:active { transform: scale(.98); }
+  .box button[disabled] { opacity: .6; cursor: wait; }
+  .err { color: #ff3b5c; font-size: 12px; min-height: 18px; margin-top: 10px; }
+  .fine { font-size: 11px; color: #666; margin-top: 14px; line-height: 1.5; }
+  .ok { text-align: center; padding: 30px 0; }
+  .ok .big { font-family: var(--display); font-size: 2rem; font-weight: 900; color: var(--y); }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<a class="logo" href="/">GD<b>★</b></a>
+<main class="page">
+  <section style="padding:0">
+    <div class="eyebrow">kartikeya singh · quant · analyst · cs</div>
+    <h1><span class="l">Gold</span><br><span class="outline"><span class="l" style="animation-delay:.1s">Digger</span></span></h1>
+    <p class="lede">Three theses, an RL agent that lost to a rule, and a desk of strategies that survived. Tell me who you are and the doors open.</p>
+    <ul class="inside">
+      <li style="--a:#ff2d55;animation-delay:.5s"><b>P-01</b><span>Paper Castles</span>— how 2008 was built, card by card</li>
+      <li style="--a:#00f0ff;animation-delay:.6s"><b>P-02</b><span>Markets Rewritten</span>— tokenised velocity, 9 years → 6</li>
+      <li style="--a:#e8ff00;animation-delay:.7s"><b>P-03</b><span>What Didn't Work</span>— an autopsy of 34 strategies</li>
+      <li style="--a:#3dff8f;animation-delay:.8s"><b>P-04</b><span>The Agent Lost to a Rule</span>— RL vs a no-trade band</li>
+      <li style="--a:#ff007f;animation-delay:.9s"><b>P-05</b><span>Strategy Desk</span>— the 6 that survived, with code</li>
+    </ul>
+  </section>
+  <form class="box" id="f" novalidate>
+    <h2>Sign in to enter</h2>
+    <p class="sub">Quick and free. I just like knowing who's reading.</p>
+    <label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="80">
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120">
+    <label for="org">Company / university <i>(optional)</i></label><input id="org" name="org" autocomplete="organization" maxlength="120">
+    <label for="message">Say hi <i>(optional, goes straight to me)</i></label><textarea id="message" name="message" rows="3" maxlength="2000" placeholder="what brought you here?"></textarea>
+    <div class="err" id="err"></div>
+    <button id="go">Enter the site →</button>
+    <p class="fine">Your name and email are only seen by me. No newsletter, no spam.</p>
+  </form>
+</main>
+<script>
+(() => {
+  // background: Monte Carlo paths
+  const cv = document.getElementById("bg"), cx = cv.getContext("2d"); let W, H, P = [];
+  const fit = () => { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const g = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const sp = () => ({ x: -Math.random() * W, y: H * (.2 + Math.random() * .6), v: 1.5 + Math.random() * 2.5, c: ["#e8ff00", "#ff007f", "#00f0ff", "#fff"][(Math.random() * 4) | 0] });
+  fit(); addEventListener("resize", fit); for (let i = 0; i < 12; i++) P.push(sp());
+  (function f() { cx.fillStyle = "rgba(5,5,5,.025)"; cx.fillRect(0, 0, W, H); for (const p of P) { const nx = p.x + 1.6, ny = p.y + g() * p.v; if (p.x > 0) { cx.strokeStyle = p.c; cx.globalAlpha = .7; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(nx, ny); cx.stroke(); } p.x = nx; p.y = ny; if (p.x > W) Object.assign(p, sp(), { x: 0 }); } cx.globalAlpha = 1; requestAnimationFrame(f); })();
+
+  // anonymous id so the dashboard can count people who saw this page and left
+  const KEY = "ks.visitor"; let v = null; try { v = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const post = (u, d) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d), credentials: "same-origin" }).then((r) => r.json());
+  if (!/bot|crawl|spider|preview|headless/i.test(navigator.userAgent) && !(v && v.token)) post("/api/visit/hello", {}).then((r) => { if (r && r.token) { v = r; localStorage.setItem(KEY, JSON.stringify(r)); } }).catch(() => {});
+
+  const f = document.getElementById("f"), err = document.getElementById("err"), go = document.getElementById("go");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); err.textContent = "";
+    const d = Object.fromEntries(new FormData(f));
+    if ((d.name || "").trim().length < 2) return (err.textContent = "Please enter your name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || "").trim())) return (err.textContent = "Please enter a valid email.");
+    go.disabled = true; go.textContent = "Opening…";
+    try {
+      const r = await post("/api/visit/login", { ...d, token: v && v.token });
+      if (r.error) throw new Error(r.error);
+      localStorage.setItem(KEY, JSON.stringify(r));
+      f.innerHTML = `<div class="ok"><div class="big">Welcome, ${String(r.name).replace(/[<>&"]/g, "")}.</div><p class="sub" style="margin-top:10px">${d.message ? "Message sent. " : ""}Taking you in…</p></div>`;
+      setTimeout(() => location.reload(), 900);
+    } catch (x) { err.textContent = x.message && x.message !== "Failed to fetch" ? x.message : "Couldn't reach the server. Try again."; go.disabled = false; go.textContent = "Enter the site →"; }
+  });
+})();
+</script>
+</body>
+</html>

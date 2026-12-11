@@ -21,7 +21,7 @@
   .live i { width: 8px; height: 8px; background: #3dff8f; border-radius: 50%; animation: pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity: .2; } }
   .warn { border: 1px dashed #ff8a00; color: #ffc078; padding: 12px 16px; font-size: 12px; margin-top: 18px; }
-  .grid.k { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 22px; }
+  .grid.k { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 22px; }
   .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 20px; }
   @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
   .hb { display: grid; grid-template-columns: 1fr 70px 70px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid #141414; font-size: 12px; }
@@ -42,6 +42,11 @@
   .vt tr.sel td { background: #12140a; }
   .pill { display: inline-block; font-size: 11px; color: #aaa; background: #151515; padding: 2px 7px; margin: 0 4px 4px 0; }
   .detail { margin-top: 14px; }
+  .msg { border-left: 3px solid #ff007f; background: #0c0c0d; padding: 14px 18px; margin-bottom: 10px; }
+  .msg .h { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #9a9a9a; margin-bottom: 8px; }
+  .msg .h b { color: #fff; font-size: 13px; }
+  .msg .b { white-space: pre-wrap; font-size: 14px; color: #e6e6e6; }
+  .msg .rp { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -72,8 +77,15 @@
       <div class="card stat"><div class="n" id="kV">–</div><div class="l">Page views</div></div>
       <div class="card stat"><div class="n" id="kT">–</div><div class="l">Avg time per visitor</div></div>
       <div class="card stat"><div class="n" id="kA">–</div><div class="l">Active last 24h</div></div>
+      <div class="card stat"><div class="n" id="kM" style="color:#ff007f">–</div><div class="l">Messages</div></div>
     </div>
 
+    <div id="alertWarn"></div>
+    <div class="card" style="margin-top:20px" id="inbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Messages</h3>
+        <span><button class="btn" id="csvM">Download messages (CSV)</button> <button class="btn" id="csvV">Download sign-ins (CSV)</button></span></div>
+      <div id="msgs" style="margin-top:14px"></div>
+    </div>
     <div class="card" style="margin-top:20px"><h3>Traffic</h3><div id="daily"></div><div class="legend"><span><i style="background:var(--accent)"></i>Page views</span><span><i style="background:#00f0ff"></i>Unique visitors</span><span><i style="background:#ff007f"></i>Sign-ins</span></div></div>
 
     <div class="two">
@@ -144,6 +156,10 @@ function render() {
   $("#kU").textContent = humans.length; $("#kS").textContent = D.totals.signed_in; $("#kV").textContent = D.totals.views;
   $("#kT").textContent = humans.length ? dur(tot / humans.length) : "–";
   $("#kA").textContent = D.viewers.filter((v) => Date.now() - v.last_seen < 864e5).length;
+  const M = D.messages || [];
+  $("#kM").textContent = M.length;
+  $("#alertWarn").innerHTML = D.email_alerts ? "" : `<div class="warn">✉ Email alerts are off. To get an email for every sign-in and message, add <code>RESEND_API_KEY</code> and <code>NOTIFY_EMAIL</code> in Render → Environment. Until then, everything still lands here.</div>`;
+  $("#msgs").innerHTML = M.slice(0, 200).map((m) => `<div class="msg"><div class="h"><span><b>${esc(m.name)}</b>${m.org ? " · " + esc(m.org) : ""} · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></span><span>${esc([m.city, m.country].filter(Boolean).join(", "))} · ${ago(m.t)} · <a class="rp" href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: your message on kartikeyasingh.in")}">reply →</a></span></div><div class="b">${esc(m.message)}</div></div>`).join("") || `<p class="mute small">No messages yet. Anything typed in "Say hi" (sign-in page or homepage) shows up here.</p>`;
 
   K.line($("#daily"), { lazy: false, xType: "time", h: 280, yMin: 0, yFmt: (v) => Math.round(v), tipFmt: (v) => v,
     series: [{ name: "Views", x: daily.map((d) => d.date), y: daily.map((d) => d.views), color: "#e8ff00", area: true, areaBase: 0 },
@@ -156,7 +172,7 @@ function render() {
 
   $("#feed").innerHTML = D.activity.slice(0, 120).map((e) => {
     const who = e.name ? `<b>${esc(e.name)}</b>` : `<span class="mute">anon ${esc(String(e.vid).slice(2, 7))}</span>`;
-    const what = e.type === "login" ? `<span class="tag" style="color:#ff007f">SIGN-IN</span>${who}${e.org ? " · " + esc(e.org) : ""} <span class="mute">${esc(e.device || "")} ${esc(e.country || "")}</span>`
+    const what = e.type === "message" ? `<span class="tag" style="color:#00f0ff">MESSAGE</span>${who}: <span class="mute">${esc(e.text || "")}</span>` : e.type === "login" ? `<span class="tag" style="color:#ff007f">SIGN-IN</span>${who}${e.org ? " · " + esc(e.org) : ""} <span class="mute">${esc(e.device || "")} ${esc(e.country || "")}</span>`
       : `${who} → ${esc(nice(e.path))}`;
     return `<div class="ev"><span class="t">${ago(e.t)}</span><span>${what}</span></div>`;
   }).join("") || `<p class="mute small">Nothing yet. Open the site in another tab to test.</p>`;
@@ -191,6 +207,14 @@ function trail(vid) {
   const ev = DATA.activity.filter((e) => e.vid === vid || (v.was && e.vid === v.was)).slice(0, 40);
   return ev.length ? "<b style='color:#fff'>Recent path:</b> " + ev.reverse().map((e) => e.type === "login" ? `<span class="tag" style="color:#ff007f">SIGN-IN</span>` : esc(nice(e.path))).join(" → ") : "<span class='mute'>No recent activity in the feed.</span>";
 }
+const csv = (rows, cols, name) => {
+  const q = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
+  const body = [cols.map((c) => q(c[0])).join(","), ...rows.map((r) => cols.map((c) => q(c[1](r))).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "text/csv" })); a.download = name; a.click();
+};
+const dt = (t) => (t ? new Date(t).toISOString().replace("T", " ").slice(0, 16) : "");
+$("#csvM").onclick = () => csv(DATA.messages || [], [["When", (m) => dt(m.t)], ["Name", (m) => m.name], ["Email", (m) => m.email], ["Company", (m) => m.org], ["Message", (m) => m.message], ["City", (m) => m.city], ["Country", (m) => m.country]], "messages.csv");
+$("#csvV").onclick = () => csv(DATA.viewers.filter((v) => v.email), [["Name", (v) => v.name], ["Email", (v) => v.email], ["Company", (v) => v.org], ["City", (v) => v.city], ["Country", (v) => v.country], ["Device", (v) => `${v.kind} ${v.os} ${v.browser}`], ["Sign-ins", (v) => v.logins], ["Page views", (v) => v.views], ["Time (min)", (v) => Math.round(v.time_ms / 60000)], ["Messages", (v) => v.messages || 0], ["First seen", (v) => dt(v.first_seen)], ["Last seen", (v) => dt(v.last_seen)]], "sign-ins.csv");
 boot();
 </script>
 </body>
