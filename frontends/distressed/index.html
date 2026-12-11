@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Workout Room: Distressed Debt Case Files · Kartikeya Singh</title>
+<meta name="description" content="Distressed debt case files built from primary filings: DHFL, Bhushan Steel, Vedanta, AMC, Spirit Airlines, J.Crew, Serta Simmons, Windstream, Chewy/PetSmart. Interactive waterfalls, uptier math, trapdoors and recoveries.">
+<link rel="stylesheet" href="/_kit/kit.css">
+<style>
+  :root { --accent: #ffb000; --hot: #ff4d2e; --ok: #3dff8f; }
+  body { background: radial-gradient(1100px 650px at 80% -10%, #2a1800 0%, #050505 58%); }
+  .hero { min-height: 92vh; display: grid; align-items: center; padding-top: 80px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(3rem, 9vw, 7.5rem); text-transform: uppercase; line-height: .88; letter-spacing: -.04em; }
+  .hero h1 .outline { -webkit-text-stroke-color: var(--accent); }
+  /* hero stack: a capital structure that cracks */
+  #hstack { display: grid; gap: 6px; max-width: 460px; margin-left: auto; width: 100%; }
+  #hstack .tr { position: relative; height: 54px; border: 1px solid #333; background: #0d0d0d; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 12px; letter-spacing: .15em; text-transform: uppercase; overflow: hidden; }
+  #hstack .tr .f { position: absolute; inset: 0; width: 0; background: var(--c); opacity: .22; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+  #hstack .tr span { position: relative; }
+  #hstack .tr b { position: relative; font-family: var(--display); font-size: 15px; letter-spacing: 0; }
+  #hstack .tr.fulcrum { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 30px #ffb00055; }
+  #hstack .tr.fulcrum::after { content: "FULCRUM"; position: absolute; right: -2px; top: -2px; background: var(--accent); color: #000; font-size: 9px; padding: 2px 6px; letter-spacing: .2em; font-weight: 700; }
+
+  /* case rail */
+  .rail { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 16px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .file { flex: 0 0 210px; scroll-snap-align: start; cursor: pointer; border: 1px solid var(--line); background: var(--panel); padding: 16px; position: relative; transition: all .25s; text-align: left; color: var(--ink); font: inherit; }
+  .file::before { content: ""; position: absolute; top: -1px; left: 14px; width: 60px; height: 6px; background: var(--c); transform: translateY(-100%); }
+  .file:hover { border-color: var(--c); transform: translateY(-4px); }
+  .file.on { border-color: var(--c); background: #151006; box-shadow: 6px 6px 0 var(--c); }
+  .file .k { font-size: 10px; letter-spacing: .2em; color: var(--mute); text-transform: uppercase; }
+  .file .n { font-family: var(--display); font-size: 15px; font-weight: 800; margin: 8px 0 6px; line-height: 1.15; }
+  .file .t { font-size: 11px; color: #aaa; line-height: 1.45; }
+  .file .flag { position: absolute; top: 12px; right: 12px; font-size: 10px; letter-spacing: .15em; color: var(--c); }
+
+  /* case view */
+  #case { min-height: 60vh; }
+  .ch { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 26px; }
+  .ch h2 { font-size: clamp(2rem, 5vw, 3.6rem); text-transform: uppercase; margin: 6px 0 4px; }
+  .ch .sub { color: #ccc; max-width: 760px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 26px; }
+  .facts div { background: var(--bg); padding: 14px 16px; }
+  .facts .fk { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+  .facts .fv { font-size: 13px; margin-top: 4px; color: #eee; }
+  .blk { margin: 0 0 26px; }
+  .blk > h3 { display: flex; gap: 12px; align-items: baseline; }
+  .blk > h3 small { font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: .15em; font-weight: 400; text-transform: uppercase; }
+  .g2c { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .g2c { grid-template-columns: 1fr; } }
+
+  /* waterfall */
+  .wf .row { display: grid; grid-template-columns: 190px 1fr 74px; gap: 12px; align-items: center; margin: 7px 0; font-size: 12px; }
+  .wf .row .nm { color: #ddd; line-height: 1.25; }
+  .wf .row .nm small { display: block; color: var(--mute); font-size: 10px; letter-spacing: .1em; }
+  .wf .bar { height: 26px; background: #141414; border: 1px solid #262626; position: relative; overflow: hidden; }
+  .wf .bar i { position: absolute; inset: 0 auto 0 0; background: var(--c, var(--accent)); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .wf .bar em { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 10px; color: #bbb; }
+  .wf .pct { font-family: var(--display); font-size: 16px; text-align: right; }
+  .wf .row.fulcrum .bar { border-color: var(--accent); box-shadow: 0 0 18px #ffb00044; }
+  .wf .row.fulcrum .nm::after { content: " ◆ fulcrum"; color: var(--accent); font-size: 10px; letter-spacing: .15em; }
+  @media (max-width: 640px) { .wf .row { grid-template-columns: 110px 1fr 56px; } }
+  .ctl { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 6px 0 16px; }
+  .ctl label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
+  .ctl .val { font-family: var(--display); font-size: 1.8rem; font-weight: 800; color: var(--accent); min-width: 150px; }
+  .ctl input[type=range] { flex: 1; min-width: 200px; }
+  .note { font-size: 11px; color: #777; margin-top: 10px; }
+  .read li { margin: 0 0 10px; color: #ddd; }
+  .read li b { color: var(--accent); font-family: var(--display); font-size: 13px; }
+  .tl { border-left: 1px solid #333; margin-left: 6px; }
+  .tl div { position: relative; padding: 0 0 14px 20px; font-size: 13px; color: #ccc; }
+  .tl div::before { content: ""; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; background: var(--accent); }
+  .tl b { color: #fff; font-weight: 500; display: block; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+  table.t td, table.t th { font-size: 12px; }
+  .chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 10px 0; }
+  .chain .node { flex: 1 0 130px; border: 1px solid #333; background: #0d0d0d; padding: 12px; font-size: 11px; position: relative; min-height: 96px; transition: all .3s; }
+  .chain .node + .node { margin-left: 26px; }
+  .chain .node + .node::before { content: "→"; position: absolute; left: -21px; top: 38%; color: #555; }
+  .chain .node b { display: block; font-size: 10px; letter-spacing: .15em; color: var(--mute); margin-bottom: 6px; }
+  .chain .node.in { border-color: var(--ok); }
+  .chain .node.out { border-color: var(--hot); }
+  .chain .node.here { background: #2a1d00; border-color: var(--accent); box-shadow: 0 0 24px #ffb00055; }
+  .chain .node .tok { display: none; margin-top: 8px; background: var(--accent); color: #000; font-weight: 700; padding: 3px 6px; font-size: 10px; letter-spacing: .1em; }
+  .chain .node.here .tok { display: inline-block; }
+  .meter { height: 14px; background: #1a1a1a; border: 1px solid #333; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: var(--ok); transition: width .6s, background .6s; }
+  .seg { display: flex; height: 54px; border: 1px solid #333; overflow: hidden; }
+  .seg div { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #000; font-weight: 700; transition: flex .8s cubic-bezier(.2,.8,.2,1); white-space: nowrap; overflow: hidden; }
+  .roadmap { display: grid; gap: 8px; }
+  .rm { display: grid; grid-template-columns: 52px 1fr 130px; gap: 16px; align-items: center; border: 1px solid var(--line); background: var(--panel); padding: 14px 18px; }
+  .rm .no { font-family: var(--display); font-size: 1.3rem; font-weight: 900; color: var(--mute); }
+  .rm.done .no { color: var(--ok); } .rm.wip .no { color: var(--accent); }
+  .rm h4 { margin: 0 0 4px; font-family: var(--display); font-size: 14px; }
+  .rm p { margin: 0; font-size: 12px; color: var(--mute); }
+  .rm .st { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: right; }
+  .rm .pb { height: 4px; background: #222; margin-top: 8px; } .rm .pb i { display: block; height: 100%; background: currentColor; }
+  @media (max-width: 640px) { .rm { grid-template-columns: 40px 1fr; } .rm .st { grid-column: 2; text-align: left; } }
+</style>
+</head>
+<body>
+<div class="kprog"></div>
+<div class="kbar"><a href="/">← kartikeyasingh.in</a><span class="mute">THE WORKOUT ROOM / DISTRESSED</span><a href="#files">Case files ↓</a></div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">distressed debt · special situations · India + US</div>
+      <h1>The Workout <span class="outline">Room</span></h1>
+      <p class="lede">Every case here asks one question: <b style="color:#fff">where is the cash, and where is the claim?</b> Capital structures rebuilt from primary filings, the clauses that moved billions, and what creditors actually got back.</p>
+      <div class="grid g3" style="margin-top:30px;max-width:620px;gap:10px">
+        <div class="stat"><div class="n" data-count="10">0</div><div class="l">case files</div></div>
+        <div class="stat"><div class="n" data-count="43" data-suf="%">0</div><div class="l">DHFL headline recovery</div></div>
+        <div class="stat"><div class="n">$1.66<span style="font-size:.5em">bn</span></div><div class="l">Chewy value that walked</div></div>
+      </div>
+    </div>
+    <div>
+      <div id="hstack"></div>
+      <p class="note" style="text-align:right">Enterprise value falls, the stack fills from the top. The first tranche that isn't paid in full is the <b style="color:var(--accent)">fulcrum</b>: the claim that ends up owning the company.</p>
+    </div>
+  </div>
+</section>
+
+<section id="files" style="padding-top:20px">
+  <div class="wrap">
+    <div class="eyebrow">the case files, by roadmap project</div>
+    <div class="ctl" id="ptabs" style="margin-bottom:6px;flex-wrap:wrap;scroll-margin-top:90px"></div>
+    <div class="rail" id="rail"></div>
+    <div id="case" style="margin-top:30px"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow rv">the roadmap</div>
+    <h2 class="rv">Ten projects. <span class="outline">Real names.</span></h2>
+    <p class="lede rv">A self-built distressed curriculum: each project uses named companies and primary documents, and ends in something you could show a fund.</p>
+    <div class="roadmap rv" id="roadmap" style="margin-top:30px"></div>
+  </div>
+</section>
+<footer class="wrap small mute" style="padding:40px 0 60px">Built from 10-Ks, annual reports, credit agreements, rating rationales and court filings. Figures as disclosed at the stated date; derived ratios and hypothetical scenarios are the author's and are marked. Not investment advice.</footer>
+
+<script src="/_kit/kit.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+const fmt = (v, u) => (u === "cr" ? "₹" + Math.round(v).toLocaleString("en-IN") + " cr" : "$" + (v >= 1000 ? (v / 1000).toFixed(2) + "bn" : Math.round(v) + "M"));
+const RANKC = ["#ff4d2e", "#ffb000", "#e8ff00", "#3dff8f", "#00f0ff", "#9b7bff", "#ff007f", "#ffffff"];
+
+/* ---------------- hero stack ---------------- */
+(() => {
+  const T = [["DIP / super-priority", 300], ["First lien", 900], ["Second lien", 400], ["Unsecured notes", 600], ["Subordinated", 300], ["Equity", 0]];
+  const h = $("#hstack");
+  h.innerHTML = T.map(([n], i) => `<div class="tr" style="--c:${RANKC[i]}"><i class="f"></i><span>${n}</span><b>—</b></div>`).join("");
+  const rows = [...h.children]; let t = 0;
+  const run = () => {
+    const ev = 2600 - (Math.sin(t) + 1) / 2 * 2100; t += .55; let rem = ev, ful = -1;
+    T.forEach(([n, a], i) => {
+      const r = rows[i];
+      if (!a) { r.querySelector(".f").style.width = rem > 0 ? "100%" : "0%"; r.querySelector("b").textContent = rem > 0 ? "residual" : "wiped"; r.classList.toggle("fulcrum", false); return; }
+      const pay = Math.max(0, Math.min(a, rem)); rem -= pay; const p = pay / a;
+      if (ful < 0 && p < 1) ful = i;
+      r.querySelector(".f").style.width = (p * 100).toFixed(0) + "%"; r.querySelector("b").textContent = Math.round(p * 100) + "¢";
+      r.classList.toggle("fulcrum", ful === i && p > 0);
+    });
+  };
+  run(); setInterval(run, 1800);
+})();
+
+/* ---------------- generic waterfall widget ---------------- */
+function waterfall(host, o) {
+  // o: { unit, tranches:[{n, s, a}], min, max, start, markers:[{v,l}], note }
+  const total = o.tranches.reduce((s, t) => s + t.a, 0);
+  host.innerHTML = `<div class="ctl"><label>enterprise / distributable value</label><div class="val"></div><input type="range" min="${o.min ?? 0}" max="${o.max ?? Math.round(total * 1.15)}" step="${o.step ?? Math.max(1, Math.round(total / 200))}" value="${o.start ?? Math.round(total * .5)}"></div>
+    ${o.markers ? `<div class="ctl" style="margin-top:-6px">${o.markers.map((m) => `<button class="btn" data-v="${m.v}">${esc(m.l)}</button>`).join("")}</div>` : ""}
+    <div class="wf">${o.tranches.map((t, i) => `<div class="row" style="--c:${t.c || RANKC[i % RANKC.length]}"><div class="nm">${esc(t.n)}<small>${esc(t.s || "")} · ${fmt(t.a, o.unit)}</small></div><div class="bar"><i></i><em></em></div><div class="pct">—</div></div>`).join("")}
+    <div class="row" style="--c:#fff"><div class="nm">Equity<small>residual</small></div><div class="bar"><i></i><em></em></div><div class="pct">—</div></div></div>
+    <p class="note">${o.note || "Strict absolute priority, no fees or accrued interest. Simplified to show who gets paid at each value."} Total claims ${fmt(total, o.unit)}.</p>`;
+  const rng = host.querySelector("input"), rows = [...host.querySelectorAll(".wf .row")];
+  const draw = () => {
+    const ev = +rng.value; let rem = ev, ful = -1;
+    host.querySelector(".val").textContent = fmt(ev, o.unit);
+    o.tranches.forEach((t, i) => { const pay = Math.max(0, Math.min(t.a, rem)); rem -= pay; const p = pay / t.a; if (ful < 0 && p < 1 && p > 0) ful = i; if (ful < 0 && p === 0 && i > 0 && rows[i - 1] && o.tranches[i - 1] && ful < 0) {}
+      rows[i].querySelector("i").style.width = p * 100 + "%"; rows[i].querySelector("em").textContent = fmt(pay, o.unit); rows[i].querySelector(".pct").textContent = Math.round(p * 100) + "%";
+      rows[i].querySelector(".pct").style.color = p >= 1 ? "var(--ok)" : p > 0 ? "var(--accent)" : "var(--hot)"; });
+    if (ful < 0) { const k = o.tranches.findIndex((t, i) => rows[i].querySelector(".pct").textContent === "0%"); ful = k; }
+    rows.forEach((r, i) => r.classList.toggle("fulcrum", i === ful));
+    const er = rows[rows.length - 1]; er.querySelector("i").style.width = rem > 0 ? "100%" : "0%"; er.querySelector("em").textContent = rem > 0 ? fmt(rem, o.unit) : "wiped out"; er.querySelector(".pct").textContent = rem > 0 ? "▲" : "0"; er.querySelector(".pct").style.color = rem > 0 ? "var(--ok)" : "var(--hot)";
+  };
+  rng.oninput = draw; host.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { rng.value = b.dataset.v; draw(); }));
+  draw();
+}
+function ladder(host, labels, values, unit, color, hl) {
+  K.bars(host, { h: 260, labels, groups: [{ name: "Due", color: color || "#ffb000", values }], yFmt: (v) => (unit === "cr" ? "₹" + Math.round(v).toLocaleString("en-IN") : "$" + Math.round(v)), hlines: hl });
+}
+const facts = (arr) => `<div class="facts">${arr.map(([k, v]) => `<div><div class="fk">${esc(k)}</div><div class="fv">${v}</div></div>`).join("")}</div>`;
+const read = (arr) => `<ol class="read">${arr.map(([h, t]) => `<li><b>${esc(h)}</b> ${esc(t)}</li>`).join("")}</ol>`;
+const tl = (arr) => `<div class="tl">${arr.map(([d, t]) => `<div><b>${esc(d)}</b>${esc(t)}</div>`).join("")}</div>`;
+const table = (head, rows) => `<div style="overflow:auto"><table class="t"><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const blk = (title, sub, inner, id) => `<div class="blk card"${id ? ` id="${id}"` : ""}><h3>${title}${sub ? ` <small>${sub}</small>` : ""}</h3>${inner}</div>`;
+
+/* ---------------- the cases ---------------- */
+const CASES = [
+{ id: "dhfl", proj: 5, c: "#ff4d2e", flag: "IN · IBC 227", kind: "Project 5 · case study + recovery model", name: "DHFL", t: "A funding run that exposed a fraud, then India's first financial-services insolvency.",
+  head: "DHFL (2018–2025)", sub: "From a rollover freeze and a forensic fraud to the first FSP resolution under the IBC, a contested auction, and a 2025 Supreme Court judgment.",
+  render(el) {
+    el.innerHTML = facts([["Peak AUM", "₹1.31 lakh cr (Sept 2018)"], ["Trigger", "IL&FS default, Sept 2018. CP outstanding ₹8,715 cr → ₹850 cr by May 2019"], ["Fraud found", "₹14,046 cr fraudulent transactions; 91 “Bandra Book” entities"], ["Admitted FC claims", "₹87,082 cr"], ["Winning plan", "Piramal: ₹37,250 cr to creditors, 93.65% CoC vote"], ["Runner-up", "Oaktree: ₹38,400 cr headline, ~45% of the vote"]]) +
+    `<div class="g2c">${blk("The recovery model", "rank by rank · ₹ cr · drag the value", `<div id="d_wf"></div>`)}${blk("Headline ≠ economic recovery", "discount the NCD leg", `
+      <p class="small mute">₹19,550 cr of the plan was paid in a 10-year 6.75% bond that pays back in instalments (5% a year in years 1–5, 15% a year in years 6–10). Discount it and the 42.8% shrinks.</p>
+      <div class="ctl"><label>yield</label><div class="val" id="d_r">10%</div><input type="range" id="d_rr" min="6" max="16" step=".5" value="10"></div>
+      <div class="grid g2" style="gap:10px"><div class="stat"><div class="n" id="d_pv">—</div><div class="l">PV recovery (incl. ₹3,000 cr interest)</div></div><div class="stat"><div class="n" id="d_ncd" style="color:var(--ink)">—</div><div class="l">bond value per 100</div></div></div>
+      <div class="ctl" style="margin-top:16px"><label>if you bought NCDs at</label><div class="val" id="d_b">20¢</div><input type="range" id="d_bb" min="10" max="40" value="20"></div>
+      <div class="stat"><div class="n" id="d_ret" style="color:var(--ok)">—</div><div class="l">return on the recovery (before time cost &amp; carry)</div></div>
+      <p class="note">From the recovery report: ₹14,700 cr upfront + the bond (20 half-yearly cash flows) + ₹3,000 cr carve-out, over ₹87,083 cr admitted claims. At 10%: bond ₹16,871 cr, total ₹34,571 cr = 39.7%. The buy-price return is hypothetical.</p>`)}</div>` +
+    `<div class="g2c">${blk("Did the model see it coming?", "recovered assets · ₹ cr", `<div id="d_sc"></div>` + table(["Assets recovered", "Low", "Base", "High"], [["Revised rates", "40,180", "71,598", "94,099"], ["First-pass rates", "55,932", "80,716", "98,683"]]) + `<p class="small mute" style="margin-top:12px">The fair test is the Low case. Revised Low came in 8% above the actual ₹37,250 cr; the first pass was 50% too high, because the fraud hid inside loans labelled “standard” (reported bad loans: 0.96%). Strip out the ~₹14,095 cr of fake loans and Low falls to ~₹34,542 cr: the actual lands between the two.</p>`)}${blk("Was Piramal's price a steal?", "", `<div class="stat"><div class="n">₹31,571 cr</div><div class="l">what Piramal paid, in today's money (₹14,700 upfront + bond at 10%)</div></div><p style="margin-top:14px">That is roughly what the book was worth in a forced sale: a fair price, not a steal. Piramal breaks even if it collected at least 79–86% of the Low-case value. The upside sits outside the model: the franchise, cheap 6.75% funding, tax losses, and fraud claims it bought for ₹1.</p><p class="small mute">Dissenting secured creditors (most likely FD holders) got 23.1%: same rank, worse deal.</p>`)}</div>` +
+    `<div class="g2c">${blk("What the book actually held", "MCA inspection, 2019 · ₹ cr", `<div id="d_book"></div>`)}${blk("Who got what", "", table(["Class", "Owed", "Got"], [["Secured financial creditors", "~₹74,054 cr", "~40%"], ["Fixed-deposit holders", "~₹5,400 cr", "~₹1,241 cr (~23%)"], ["Avoidance claims (fraud)", "₹45,000 cr+", "valued at ₹1"], ["Former promoter's counter-offer", "₹91,158 cr “for creditors”", "never accepted"]]) + `<p class="small mute" style="margin-top:12px">Claim rank on paper is one input. Who sits on the committee decides the rest: public-sector banks dominated the CoC; retail holders appealed and got little.</p>`)}</div>` +
+    blk("Timeline", "", tl([["Sept 2018", "IL&FS defaults; NBFC funding freezes. DHFL stock peaked at ₹690 three weeks earlier"], ["Sept–Dec 2018", "Sells ₹11,873 cr of loans to survive: the best assets go first"], ["Jan 2019", "Cobrapost sting alleges diversion to promoter-linked entities"], ["Jun 4, 2019", "Delays CP payment; rated D the next day. Stock -91% from peak"], ["Nov 20, 2019", "RBI supersedes the board; Section 227 filing Nov 29"], ["Sept 2020", "Grant Thornton: ₹14,046 cr of fraudulent transactions"], ["Jan 2021", "CoC picks Piramal (93.65%) over Oaktree"], ["Jun 7, 2021", "NCLT approves the plan"], ["Apr 1, 2025", "Supreme Court upholds the plan, sets aside NCLAT"]])) +
+    blk("Analyst's read", "", read([["Liquidity first, solvency second.", "DHFL paid creditors for nine months while it shrank. A liquidity crisis becomes a solvency crisis when the assets you sell to survive are the good ones."], ["Fraud changes the model.", "A liquidity crisis means the assets are sound and funding is missing. A fraud means the assets may not exist."], ["Concentrated creditors win.", "Plan terms followed the public-sector banks; retail holders appealed and got little."], ["Headline isn't economic.", "42.8% on paper is 39.7% once you discount the bond at 10%, and ~38% at 12%."]]));
+    waterfall($("#d_wf"), { unit: "cr", tranches: [{ n: "R1 · Secured", s: "NCDs, bank loans, NHB, ECB: one shared first charge", a: 73833 }, { n: "R2 · Deposits, CP, other unsecured", s: "a promise, no asset", a: 16286 }, { n: "R3 · Subordinated NCDs", s: "agreed to rank behind", a: 1332 }, { n: "R4 · Perpetual NCDs", s: "almost equity", a: 1161 }], start: 37250, max: 100000, step: 250, markers: [{ v: 37250, l: "Actual ₹37,250 cr" }, { v: 40180, l: "Model Low" }, { v: 71598, l: "Model Base" }, { v: 94099, l: "Model High" }], note: "Borrowings ₹92,612 cr from the March 2018 annual report, ranked by lock, then contract, then owners. Ignores the 2% cost carve-out and the depositors' ~₹665 cr SLR side-pool." });
+    K.bars($("#d_sc"), { h: 220, labels: ["Actual", "Low", "Low v1", "Base", "High"], groups: [{ name: "₹ cr", color: "#ff4d2e", colorFn: (v, i) => ["#ffffff", "#ffb000", "#ff4d2e", "#777", "#555"][i], values: [37250, 40180, 55932, 71598, 94099] }], yFmt: (v) => Math.round(v / 1000) + "k", vFmt: (v) => Math.round(v / 1000) + "k" });
+    K.bars($("#d_book"), { h: 260, labels: ["Home", "LAP", "SME", "Projects", "SRA", "Non-hsg", "Comm."], groups: [{ name: "₹ cr", color: "#ff4d2e", colorFn: (v, i) => (i < 3 ? "#3dff8f" : "#ff4d2e"), values: [44851, 13590, 4924, 15655, 7021, 9340, 233] }], yFmt: (v) => Math.round(v / 1000) + "k", vFmt: (v) => "₹" + v.toLocaleString("en-IN") });
+    const upd = () => { const r = +$("#d_rr").value / 100; let out = 100, pv = 0; for (let k = 1; k <= 20; k++) { const t = k / 2, pr = (t <= 5 ? 5 : 15) / 2; pv += (out * 0.0675 / 2 + pr) / Math.pow(1 + r, t); out -= pr; }
+      const tot = 14700 + 19550 * pv / 100 + 3000, pct = tot / 87083 * 100; $("#d_r").textContent = (r * 100).toFixed(1) + "%"; $("#d_pv").textContent = pct.toFixed(1) + "%"; $("#d_ncd").textContent = pv.toFixed(1);
+      const b = +$("#d_bb").value; $("#d_b").textContent = b + "¢"; const ret = (pct / b - 1) * 100; $("#d_ret").textContent = (ret >= 0 ? "+" : "") + ret.toFixed(0) + "%"; $("#d_ret").style.color = ret >= 0 ? "var(--ok)" : "var(--hot)"; };
+    $("#d_rr").oninput = $("#d_bb").oninput = upd; upd();
+  } },
+
+{ id: "serta", proj: 3, c: "#ffb000", flag: "US · CH.11", kind: "Project 3 · canon case 2", name: "Serta Simmons", t: "Majority lenders used two undefined words to jump the line. The Fifth Circuit undid it.",
+  head: "Serta Simmons (2020–24): the uptier", sub: "A majority of lenders used an undefined “open market purchase” exception to jump ahead of the minority, and the Fifth Circuit undid it four years later.",
+  render(el) {
+    el.innerHTML = facts([["Original debt", "$1.95bn 1L + $450M 2L term loans"], ["The move (Jun 2020)", "$200M new-money first-out + $875M second-out super-priority"], ["Exchanged at", "74¢ (1L) and 39¢ (2L)"], ["Primed", "Excluded lenders: ~$895M 1L, ~$128M 2L"], ["Bankruptcy court", "Upheld it (2023)"], ["Fifth Circuit", "Dec 31, 2024: not an open market purchase; indemnity excised"]]) +
+    blk("Who wins at what enterprise value", "per $100 of original loan", `
+      <div class="ctl"><label>enterprise value</label><div class="val" id="s_ev">$1.20bn</div><input type="range" id="s_r" min="400" max="2600" step="20" value="1200"></div>
+      <div id="s_bars"></div>
+      <p class="note">Post-uptier stack: $200M first-out → $875M second-out → ~$895M excluded 1L → ~$128M excluded 2L. Counterfactual: new money still first, no exchange, legacy lenders pari passu. Ignores ABL, interest and fees. Matches the digest's table at $0.8/1.2/1.6/2.2bn.</p>`) +
+    `<div class="g2c">${blk("The stack, before and after", "", table(["Rank", "Before (2016)", "After (June 2020)"], [["1", "$1.95bn first lien (all lenders)", "$200M first-out (participants)"], ["2", "$450M second lien (all)", "$875M second-out (participants)"], ["3", "Equity", "~$895M first lien (excluded)"], ["4", "", "~$128M second lien (excluded)"], ["5", "", "Equity"]]))}${blk("Price the excluded lender's claim", "hypothetical", `
+      <div class="ctl"><label>P(legal win)</label><div class="val" id="s_p">40%</div><input type="range" id="s_pr" min="0" max="100" value="40"></div>
+      <div class="grid g2" style="gap:10px"><div class="stat"><div class="n" id="s_e">—</div><div class="l">net expected value</div></div><div class="stat"><div class="n" style="color:var(--ink)">30¢</div><div class="l">purchase price</div></div></div>
+      <p class="note">EV = P(win)×70 + (1−P)×20 − 5 (time, fees, financing). From the digest's illustrative example: a legal win restores the principle, not necessarily the priority.</p>`)}</div>` +
+    blk("Analyst's read", "", read([["Undefined terms are a liability.", "A four-year fight turned on two words the agreement never defined."], ["Check what the sacred-rights list leaves out.", "Pro rata payment was protected; lien subordination was not."], ["Priority beats face value.", "Participants took 26–61% haircuts and still came out ahead."], ["A legal win is not a recovery.", "The ruling restored the principle; the excluded lenders still have to turn a damages claim into cash."]]));
+    const cols = [["Participating 1L", "#3dff8f"], ["Excluded 1L", "#ff4d2e"], ["1L, no uptier", "#888"], ["Participating 2L", "#00f0ff"], ["Excluded 2L", "#ff007f"], ["2L, no uptier", "#555"]];
+    const ch = K.bars($("#s_bars"), { h: 280, labels: cols.map((c) => c[0]), groups: [{ name: "Recovery per $100", color: "#ffb000", colorFn: (v, i) => cols[i][1], values: [0, 0, 0, 0, 0, 0] }], yMax: 110, yFmt: (v) => Math.round(v), vFmt: (v) => v.toFixed(1) });
+    const calc = (ev) => { const so = Math.max(0, Math.min(875, ev - 200)), x1 = Math.max(0, Math.min(895, ev - 1075)), x2 = Math.max(0, Math.min(128, ev - 1970));
+      const c1 = Math.max(0, Math.min(1950, ev - 200)) / 1950, c2 = Math.max(0, Math.min(450, ev - 2150)) / 450;
+      return [74 * so / 875, x1 / 895 * 100, c1 * 100, 39 * so / 875, x2 / 128 * 100, c2 * 100]; };
+    const up = () => { const ev = +$("#s_r").value; $("#s_ev").textContent = "$" + (ev / 1000).toFixed(2) + "bn"; ch.update([{ name: "Recovery per $100", color: "#ffb000", colorFn: (v, i) => cols[i][1], values: calc(ev) }]); };
+    let tm; $("#s_r").oninput = () => { clearTimeout(tm); tm = setTimeout(up, 60); }; setTimeout(up, 300);
+    const pe = () => { const p = +$("#s_pr").value / 100, e = p * 70 + (1 - p) * 20 - 5; $("#s_p").textContent = Math.round(p * 100) + "%"; $("#s_e").textContent = e.toFixed(1) + "¢"; $("#s_e").style.color = e > 30 ? "var(--ok)" : "var(--hot)"; };
+    $("#s_pr").oninput = pe; pe();
+  } },
+
+{ id: "jcrew", proj: 3, c: "#00f0ff", flag: "US · LME", kind: "Project 3 · canon case 1", name: "J.Crew", t: "Three ordinary baskets, chained, walked $250M of brand out of the lenders' collateral.",
+  head: "J.Crew (2016–17): the trapdoor", sub: "How three ordinary investment baskets moved $250M of collateral out of the term lenders' reach, and how that asset then refinanced a holdco PIK.",
+  render(el) {
+    el.innerHTML = facts([["Asset", "U.S. J.Crew trademarks, ~$250M"], ["Term loan", "~$1.53bn, L+300, no maintenance covenant"], ["HoldCo PIK", "$566.5M, 8.50% PIK, due May 2019"], ["Transfers", "72.04% (Dec 5, 2016) + 27.96% (Jul 13, 2017)"], ["Outcome", "Settled Jul 17, 2017; never decided on the merits"]]) +
+    blk("Walk the trapdoor", "press step", `
+      <div class="chain" id="j_chain"></div>
+      <div class="ctl"><button class="btn" id="j_go">step →</button><button class="btn" id="j_reset">reset</button><span class="small mute" id="j_msg">The IP sits inside the lenders' collateral.</span></div>
+      <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">Term lenders' collateral: brand</label><div class="meter" style="margin-top:6px"><i id="j_m" style="width:100%"></i></div>`) +
+    `<div class="g2c">${blk("Basket math", "Section 7.02", table(["Basket", "Permits", "Capacity"], [["7.02(c)", "Loan Party → non-guarantor restricted sub", "$150M"], ["7.02(n)", "General investments", "$100M"], ["Combined", "", "$250M ≈ IP value"], ["7.02(t)", "Non-guarantor sub reinvests what it received", "uncapped: the trapdoor"]]) + `<p class="small mute" style="margin-top:10px">The 72.04% moved in December was sized to fit the $250M of fixed capacity in the first leg.</p>`)}${blk("Who won, who lost", "", table(["Party", "After"], [["Term lenders", "IP gone; $150.5M paydown + releases"], ["PIK holders", "$565.7M junior claim → $249.6M 13% notes secured by the brand + pref + 15% common"], ["Sponsors", "Kept control, bought time"], ["J.Crew", "Pays $59M a year to its own former asset"]]))}</div>` +
+    blk("Analyst's read", "", read([["Three doors, not one hole.", "No single basket was big enough. The exit came from the sequence."], ["Characterization beats size.", "Framed as an Investment rather than a Disposition, the transfer landed in the covenant with the most permissive exceptions."], ["No tripwire.", "No maintenance covenant and an undrawn ABL: nothing forced J.Crew to negotiate first."], ["Consolidated is not collateral.", "$250M left the restricted group while total assets stayed flat."]]));
+    const N = [["Loan Party", "J. Crew International", "in"], ["7.02(c)+(n)", "Cayman conduit (restricted, non-guarantor)", ""], ["7.02(t)", "Brand Holdings", ""], ["", "Brand Intermediate", ""], ["", "J.Crew Brand", ""], ["Unrestricted", "IPCo (J. Crew Domestic Brand)", "out"]];
+    const msgs = ["The IP sits inside the lenders' collateral.", "Step 1: an Investment into a non-guarantor restricted sub, using $250M of basket capacity.", "Step 2: 7.02(t) lets that sub pass on what it received. No cap.", "Step 3: still moving.", "Step 4: one hop from the exit.", "Step 5: in an unrestricted sub. Outside every covenant. Licensed back on Dec 6."];
+    const ch = $("#j_chain"); ch.innerHTML = N.map(([b, n, c]) => `<div class="node ${c}"><b>${b || "&nbsp;"}</b>${n}<br><span class="tok">IP $250M</span></div>`).join("");
+    let s = 0; const show = () => { [...ch.children].forEach((n, i) => n.classList.toggle("here", i === s)); $("#j_msg").textContent = msgs[s]; const m = $("#j_m"); m.style.width = s === 0 ? "100%" : s === 5 ? "0%" : "100%"; m.style.background = s === 5 ? "var(--hot)" : s > 0 ? "var(--accent)" : "var(--ok)"; };
+    $("#j_go").onclick = () => { s = Math.min(5, s + 1); show(); }; $("#j_reset").onclick = () => { s = 0; show(); }; show();
+  } },
+
+{ id: "chewy", proj: 3, c: "#ff007f", flag: "US · LME", kind: "Project 3 · canon case 5", name: "Chewy / PetSmart", t: "A 20% share dividend broke “wholly owned” and released Chewy's guarantee.",
+  head: "Chewy / PetSmart (2018–20): the ownership trigger", sub: "How a 20% share dividend ended Chewy's guarantee and liens, and how 36.5% of Chewy left the lenders' collateral package.",
+  render(el) {
+    el.innerHTML = facts([["Borrower", "PetSmart (BC Partners, via Argos Holdings)"], ["The move (Jun 2018)", "20% dividend (~$908.5M) + 16.5% to an unrestricted sub (~$749.5M)"], ["Value moved", "36.5% of Chewy, ~$1.66bn at PetSmart's own valuation"], ["Mechanism", "“No longer wholly owned” → automatic guarantee & lien release"], ["Resolution", "Apr 2019 majority amendment; no court ruling"]]) +
+    blk("Watch the collateral leave", "", `<div class="seg" id="c_seg"><div style="flex:100;background:#3dff8f">Chewy pledged: 100%</div><div style="flex:0;background:#ffb000"></div><div style="flex:0;background:#ff007f"></div></div>
+      <div class="ctl" style="margin-top:14px"><button class="btn" data-s="0">before</button><button class="btn" data-s="1">20% dividend</button><button class="btn" data-s="2">+16.5% to unrestricted sub</button><span class="small" id="c_msg"></span></div>`) +
+    `<div class="g2c">${blk("Basket math: sized to fit", "claimed capacity vs used", `<div id="c_b"></div><p class="note">Sponsor equity put in to buy Chewy raised the restricted-payment capacity that later paid the dividend.</p>`)}${blk("Accept the amendment, or litigate?", "hypothetical, per 100 face", `
+      <div class="ctl"><label>P(win in court)</label><div class="val" id="c_p">30%</div><input type="range" id="c_pr" min="0" max="100" value="30"></div>
+      <div class="grid g2" style="gap:10px"><div class="stat"><div class="n" style="color:var(--ink)">3.0</div><div class="l">accept: points</div></div><div class="stat"><div class="n" id="c_l">—</div><div class="l">litigate: net points</div></div></div>
+      <p class="note">Litigate = P × 12 − 2 (cost and delay). The digest's inputs; not the actual terms.</p>`)}</div>` +
+    blk("Chewy's numbers", "why its value was a judgment call", table(["$M", "FY2016", "FY2017", "FY2018"], [["Net sales", "900.6", "2,104.3", "3,532.8"], ["Gross margin", "16.6%", "17.5%", "20.2%"], ["Adj. EBITDA", "(97.1)", "(251.2)", "(228.9)"]])) +
+    blk("Analyst's read", "", read([["The risk is in the permissions, not the breaches.", "Nothing required a covenant to be violated."], ["Read the release clause with the baskets.", "Paired with an automatic release keyed to “wholly owned”, a basket can end a guarantee for a fraction of the equity."], ["Sponsor equity can fund the exit.", "$1.0bn put in for the acquisition became room to take Chewy out."]]));
+    const segs = [...$("#c_seg").children], M = ["Guarantee and liens in place.", "Chewy is no longer wholly owned: guarantee and liens release automatically.", "36.5% (~$1.66bn) is outside the collateral. The debt didn't change by a dollar."];
+    const S = [[100, 0, 0], [80, 20, 0], [63.5, 20, 16.5]], L = [["Chewy pledged: 100%"], ["pledged 80%", "dividend 20%"], ["pledged 63.5%", "dividend 20%", "unrestricted 16.5%"]];
+    el.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { const i = +b.dataset.s; segs.forEach((s, k) => { s.style.flex = S[i][k]; s.textContent = (L[i][k] || ""); }); $("#c_msg").textContent = M[i]; $("#c_msg").style.color = i ? "var(--hot)" : "var(--ok)"; el.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", x === b)); }));
+    el.querySelector("[data-s='0']").click();
+    K.bars($("#c_b"), { h: 240, labels: ["RP basket (20%)", "Investment (16.5%)"], groups: [{ name: "Capacity", color: "#444", values: [1200, 820] }, { name: "Used", color: "#ff007f", values: [908.5, 749.5] }], yFmt: (v) => "$" + Math.round(v) + "M" });
+    const lp = () => { const p = +$("#c_pr").value / 100, v = p * 12 - 2; $("#c_p").textContent = Math.round(p * 100) + "%"; $("#c_l").textContent = v.toFixed(1); $("#c_l").style.color = v > 3 ? "var(--ok)" : "var(--hot)"; }; $("#c_pr").oninput = lp; lp();
+  } },
+
+{ id: "windstream", proj: 3, c: "#7dffcf", flag: "US · SDNY", kind: "Project 3 · canon case 4", name: "Windstream / Aurelius", t: "A creditor woke up a two-year-old covenant breach and pushed a telecom into Chapter 11.",
+  head: "Windstream / Aurelius (2015–19): the dormant covenant", sub: "How one creditor bought a blocking position, enforced a sale-leaseback covenant years after the deal, and pushed a $5.8bn telecom into Chapter 11.",
+  render(el) {
+    el.innerHTML = facts([["The 2015 move", "Network spun into Uniti (a REIT), leased back for ~$650M a year"], ["The clause", "Sec. 4.19 Sale and Leaseback, 6.375% notes due 2023"], ["The creditor", "Aurelius, >25% of the series; default notice Sept 2017"], ["The ruling", "Feb 15, 2019: breach. Exchange invalidated. $310.5M judgment"], ["Ten days later", "Chapter 11, Feb 25, 2019"]]) +
+    `<div class="g2c">${blk("Manufacture a majority", "the consent maneuver", `
+      <p class="small mute">A majority can waive a default. Aurelius had enough to accelerate (25%) but not enough to stop a waiver. So Windstream grew the series with new notes for friendly holders. Drag to dilute.</p>
+      <div class="ctl"><label>new 6.375% notes issued</label><div class="val" id="w_v">$0M</div><input type="range" id="w_r" min="0" max="562" step="1" value="0"></div>
+      <div class="grid g2" style="gap:10px"><div class="stat"><div class="n" id="w_sh">25.0%</div><div class="l">Aurelius' share of the series</div></div><div class="stat"><div class="n" id="w_tot" style="color:var(--ink)">$586M</div><div class="l">series size</div></div></div>
+      <p class="small" id="w_msg" style="margin-top:12px"></p>
+      <p class="note">Series grew $585.7M → $1,147.6M. Aurelius assumed at 25% of the original series. The court threw the exchange out anyway.</p>`)}${blk("Compliant is not the same as safe", "Dec 31, 2017", `
+      <div class="ctl"><button class="btn on" data-w="0">covenant view</button><button class="btn" data-w="1">add the lease back</button></div>
+      <div class="stat"><div class="n" id="w_lev">4.01×</div><div class="l" id="w_lab">facility leverage vs a 4.50× max: compliant</div></div>
+      <p class="small mute" style="margin-top:14px">The facility counted debt but not the $4.8bn Uniti lease. Debt $5,950.7M + lease $4,831.9M over OIBDA $1,717.3M is about 6.3×. Shareholders' equity: −$1,298.9M. Cash: $43.4M.</p>`)}</div>` +
+    `<div class="g2c">${blk("The capital stack", "Dec 31, 2017 · $M", `<div id="w_stack"></div>`)}${blk("Buying the notes in 2017", "hypothetical", table(["Scenario", "Odds", "Recovery"], [["Aurelius wins, paid in full", "20%", "100"], ["Win, but Chapter 11 follows", "45%", "65"], ["Windstream wins, stays distressed", "35%", "60"], ["Expected value", "", "70.3"]]) + `<p class="small mute" style="margin-top:12px">Against a 70 entry price, that is almost no edge. The trade works only if you believe the court rules your way <i>and</i> the company can pay.</p>`)}</div>` +
+    blk("Timeline", "", tl([["Apr 24, 2015", "Spin-off to Uniti and a 15-year master lease"], ["Sept 21–22, 2017", "Aurelius serves default notice; 60-day cure clock starts"], ["Oct 18, 2017", "Exchange offers and consent solicitations launched"], ["Nov 6, 2017", "Supplemental indenture waives the alleged defaults"], ["Dec 7, 2017", "Notice of acceleration"], ["Jul 2018", "Trial in the Southern District of New York"], ["Feb 15, 2019", "Judge Furman: “too cute by half”. Breach; $310,459,959.10 plus interest"], ["Feb 25, 2019", "Chapter 11, backed by a $1bn DIP"]])) +
+    blk("Analyst's read", "", read([["Dormant covenants wake up.", "A breach has no expiry date; it waits for someone with the position and the incentive."], ["The 25% line is the trigger.", "Know who holds the acceleration and blocking percentages in every series."], ["Form over substance cuts both ways.", "J.Crew's entity-chain argument worked. Windstream's “it was Services, not Holdings” argument didn't."], ["Cross-default makes one claim systemic.", "One $586M series threatened the entire $5.8bn stack."]]));
+    K.bars($("#w_stack"), { h: 240, labels: ["RCF", "TLB6", "TLB7", "1L", "6.375%", "Unsec.", "Lease"], groups: [{ name: "$M", color: "#3dff8f", colorFn: (v, i) => (i === 4 ? "#3dff8f" : i === 6 ? "#ff4d2e" : "#666"), values: [775, 1192.6, 574.2, 600, 1147.6, 1677.7, 4831.9] }], yFmt: (v) => Math.round(v / 1000) + "k", vFmt: (v) => "$" + Math.round(v).toLocaleString() });
+    const wu = () => { const n = +$("#w_r").value, tot = 585.7 + n, sh = 0.25 * 585.7 / tot * 100; $("#w_v").textContent = "$" + n + "M"; $("#w_tot").textContent = "$" + Math.round(tot) + "M"; $("#w_sh").textContent = sh.toFixed(1) + "%"; $("#w_sh").style.color = sh >= 25 ? "var(--accent)" : "var(--hot)";
+      $("#w_msg").innerHTML = sh >= 25 ? "Aurelius can accelerate the series on its own, and nobody else can out-vote it into a waiver unless a majority agrees." : `Below 25%. Friendly holders now control ${(100 - sh).toFixed(0)}% of the series: enough to sign a waiver. <b style="color:var(--hot)">That's the play.</b>`; };
+    $("#w_r").oninput = wu; wu();
+    el.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { const on = b.dataset.w === "1"; el.querySelectorAll("[data-w]").forEach((x) => x.classList.toggle("on", x === b)); $("#w_lev").textContent = on ? "6.3×" : "4.01×"; $("#w_lev").style.color = on ? "var(--hot)" : "var(--accent)"; $("#w_lab").textContent = on ? "(debt + lease) ÷ OIBDA: the real leverage" : "facility leverage vs a 4.50× max: compliant"; }));
+  } },
+
+{ id: "vedanta", proj: 1, c: "#e8ff00", flag: "IN · HOLDCO", kind: "Project 1 · tearsheet", name: "Vedanta", t: "$2.6bn of group cash. The parent that owed $5bn+ held $12M.",
+  head: "Vedanta: structural subordination", sub: "VRL (HoldCo) → VEDL (OpCo) → HZL. A solvent group with a subordination problem: the debt sits at the top, the cash sits at the bottom.",
+  render(el) {
+    el.innerHTML = facts([["Group cash", "US$2.67bn, mostly at subsidiaries"], ["VRL (HoldCo)", "Cash $12M vs debt ~$5.0bn"], ["Dividends up", "VEDL → VRL ₹16,798 cr; HZL → VEDL ₹7,834 cr + ₹658 cr fee"], ["Bond pricing", "CCC in 2022–23, while the subsidiaries were profitable"]]) +
+    blk("Debt flows down. Cash has to be asked to come up.", "", `<div class="chain" style="align-items:center"><div class="node out"><b>HOLDCO · VRL</b>Cash $12M<br>Debt $5.0bn<br><span style="color:var(--hot)">owes the money</span></div><div class="node"><b>OPCO · VEDL</b>Debt ₹73,853 cr (cons.)<br>Cash ₹20,603 cr<br><span style="color:var(--accent)">↑ ₹16,798 cr dividends</span></div><div class="node in"><b>SUB · HZL</b>Debt ₹10,651 cr<br><span style="color:var(--ok)">↑ ₹7,834 cr dividend + ₹658 cr fee</span></div></div>
+      <p class="small mute">A holdco cannot compel a dividend. It can only receive one if declared. That gap, between where the debt sits and where the cash sits, is the whole mechanism.</p>`) +
+    `<div class="g2c">${blk("VEDL debt maturities", "₹ cr", `<div id="v_l"></div>`)}${blk("My solution", "", `<p>Resolve the parent's debt using the subsidiaries' cash, then have the parent re-acquire the loan through the subsidiary: less direct exposure at the parent, and the debt serviced closer to where the cash is generated.</p>`)}</div>`;
+    ladder($("#v_l"), ["May 26", "Feb 27", "Aug 27", "Mar 28", "Oct 29", "Feb 30", "Jun 32"], [2418, 2052, 537, 499, 866, 2000, 4089], "cr", "#e8ff00");
+  } },
+
+{ id: "bhushan", proj: 1, c: "#3dff8f", flag: "IN · IBC", kind: "Project 1 · tearsheet", name: "Bhushan Steel", t: "The interest bill alone outran everything it earned. 5/25 never touched it.",
+  head: "Bhushan Steel: consortium lending and the road to NCLT", sub: "FY2016-17. The distinction that mattered wasn't which entity owed the money but which lender had first claim on which asset.",
+  render(el) {
+    el.innerHTML = facts([["Revenue FY17", "₹15,027 cr"], ["Net loss", "₹3,502 cr"], ["Finance cost", "₹5,427 cr: more than the whole operating profit"], ["EBITDA / interest", "~0.55×"], ["Outcome", "RBI's June 2017 list → NCLT → Tata Steel; ~63% recovery"]]) +
+    `<div class="g2c">${blk("The problem in one chart", "₹ cr, FY17", `<div id="b_c"></div>`)}${blk("Who had first claim", "lien priority", `<div class="wf">${[["ECA lenders", "first exclusive charge on financed assets"], ["Working-capital lenders", "prior charge on inventory & receivables"], ["Secured term lenders", "first mortgage, pari passu"], ["Subservient-charge holders", "behind the primary mortgage"], ["Unsecured lenders", ""], ["Equity", "absorbs losses last"]].map(([n, s], i) => `<div class="row" style="--c:${RANKC[i]};grid-template-columns:30px 1fr"><div class="pct" style="text-align:left;color:${RANKC[i]}">${i + 1}</div><div class="nm">${n}<small>${s}</small></div></div>`).join("")}</div>`)}</div>` +
+    blk("Why 5/25 didn't help", "", `<p>The 5/25 scheme stretched principal repayment to 25 years. Interest rates stayed the same and the interest bill, roughly ₹8,000 crore a year, kept coming. Stretching principal did nothing to the cash burden. S4A would have split the debt into sustainable and unsustainable parts and made creditors take the loss on the second. It didn't conclude in time.</p>`) +
+    blk("My view", "", `<p>The steel business was not unrescuable. Lenders would have recovered more by restructuring and selling the asset before NCLT than by running the full insolvency route to an eventual buyer. A negotiated, pre-NCLT deal preserves more enterprise value than a drawn-out formal auction.</p>`);
+    K.bars($("#b_c"), { h: 250, labels: ["EBITDA (approx.)", "Finance cost", "Net loss"], groups: [{ name: "₹ cr", color: "#3dff8f", colorFn: (v, i) => ["#3dff8f", "#ff4d2e", "#ff007f"][i], values: [3000, 5427, -3502] }], yFmt: (v) => "₹" + Math.round(v).toLocaleString("en-IN") });
+  } },
+
+{ id: "spirit", proj: 1, c: "#9b7bff", flag: "US · CH.11", kind: "Project 1 · tearsheet", name: "Spirit Airlines", t: "A DIP that primes everything, and a loyalty programme pledged as collateral.",
+  head: "Spirit Airlines (SAVE): prepackaged Chapter 11", sub: "As of 31 Dec 2024, mid-case. DIP priming, EETC tranches ring-fenced against aircraft, and the Free Spirit loyalty programme pledged as hard collateral.",
+  render(el) {
+    el.innerHTML = facts([["Active LT debt", "$2,210.5M (excl. LSC)"], ["Liabilities subject to compromise", "$1,635.1M, frozen"], ["DIP term loan", "$309M at 11.82%, superpriority"], ["Liquidity covenant", "$400M minimum, tested daily"], ["Card processor holdback risk", "up to $469.2M"]]) +
+    blk("Drag the value through the stack", "", `<div id="sp_wf"></div>`) +
+    `<div class="g2c">${blk("Maturity ladder", "$M due by year", `<div id="sp_l"></div><p class="note">Frozen (LSC) balances shown in their original year for reference only.</p>`)}${blk("What this case teaches", "", `<p>The clean US contrast to Bhushan's fifteen-year sprawl: a DIP primes everything and is guaranteed by every subsidiary, pre-petition unsecured claims freeze the moment the case is filed, and the loyalty programme becomes hard collateral, the same mechanic later used by Delta and United. A 13-week budget covenant keeps the case measured in months.</p>`)}</div>`;
+    waterfall($("#sp_wf"), { unit: "$", tranches: [{ n: "DIP term loan", s: "superpriority", a: 309 }, { n: "Aircraft-secured term loans", s: "6.44%, 2039", a: 972.2 }, { n: "EETCs (AA, A, A, B)", s: "aircraft collateral", a: 493 }, { n: "Revolver", s: "secured", a: 300 }, { n: "8.00% Sr secured notes", s: "loyalty collateral · LSC", a: 1110 }, { n: "Unsecured term loans", s: "", a: 136.3 }, { n: "Convertible notes", s: "LSC", a: 525.1 }], start: 2400, step: 10, note: "Simplified: EETCs and aircraft loans are really secured by specific aircraft, not paid in strict sequence." });
+    ladder($("#sp_l"), ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2039"], [1444.1, 844.7, 0, 234.6, 0, 213.7, 136.3, 972.2], "$", "#9b7bff", [{ y: 400, color: "#ff4d2e", label: "$400M liquidity floor" }]);
+  } },
+
+{ id: "amc", proj: 1, c: "#ff8a00", flag: "US · REFI", kind: "Project 1 · tearsheet", name: "AMC Entertainment", t: "Domestic subs guaranteed the notes. Odeon and Nordic sat outside entirely.",
+  head: "AMC Entertainment (2020–21)", sub: "Structural subordination inside a guarantee package: the domestic operating subsidiaries guaranteed the notes, the international ones didn't.",
+  render(el) {
+    el.innerHTML = facts([["Controlling holder", "Dalian Wanda, just over 50%"], ["Total debt", "~$4,910M"], ["Leverage", "~6× Debt/EBITDA; ~$262M annual coupons"], ["6th Amendment", "$2,825M new senior secured ($2bn TLB + $225M RCF)"], ["Revolver", "$215M of $225M drawn"]]) +
+    blk("Who stands behind the notes", "", `<div class="chain"><div class="node out"><b>HOLDCO</b>AMC Entertainment Holdings<br><span class="small">issuer</span></div><div class="node in"><b>GUARANTOR</b>American Multi-Cinema<br><span style="color:var(--ok)">guarantees</span></div><div class="node in"><b>GUARANTOR</b>Carmike<br><span style="color:var(--ok)">guarantees</span></div><div class="node out"><b>NON-GUARANTOR</b>Odeon<br><span style="color:var(--hot)">outside</span></div><div class="node out"><b>NON-GUARANTOR</b>Nordic<br><span style="color:var(--hot)">outside</span></div></div>`) +
+    `<div class="g2c">${blk("The waterfall", "", `<div id="a_wf"></div>`)}${blk("The maturity wall", "$M", `<div id="a_l"></div>` + table(["Cash sweep", ""], [["Excess cash flow", "50% to debt"], ["Asset-sale proceeds", "100% to loans"], ["New debt proceeds", "100% to loans"]]))}</div>`;
+    waterfall($("#a_wf"), { unit: "$", tranches: [{ n: "Senior secured facility", s: "5.23%", a: 1985 }, { n: "Sr unsecured convertible", s: "2.95%", a: 600 }, { n: "Sr subordinated notes", s: "5.75–6.125%, 2025–27", a: 2325 }], start: 2600, step: 10, note: "Sub notes = total ~$4,910M less the other two tranches (derived)." });
+    ladder($("#a_l"), ["2020–23", "2024", "After 2024"], [20, 1275, 3555], "$", "#ff8a00");
+  } },
+
+{ id: "jet", proj: 6, c: "#00b3ff", flag: "IN · WIP", kind: "Project 6 · in progress", name: "Jet Airways", t: "Downgraded in 2018 with a wall of repayments. Grounded in 2019. Liquidated in 2024.",
+  head: "Jet Airways: the first warning (work in progress)", sub: "Starting from ICRA's May 2018 downgrade, a year before the grounding. Part of Project 6: why aircraft leave India.",
+  render(el) {
+    el.innerHTML = facts([["Rating (May 2018)", "[ICRA]BB+ (Negative), from BBB-"], ["Rated debt", "₹9,468.6 cr across NCDs, loans and facilities"], ["Net debt (Mar 2018)", "₹8,149 cr"], ["FY18", "Net loss ₹636.5 cr; operating margin 0.3% (6.6% in FY17)"], ["Fleet", "120 aircraft, 16 owned"]]) +
+    `<div class="g2c">${blk("The repayment wall ICRA flagged", "₹ cr", `<div id="jt_l"></div>`)}${blk("What's next", "", `<p>Project 6 follows Jet from this downgrade through the Jalan-Kalrock plan that was approved and never implemented, to the Supreme Court ordering liquidation in Nov 2024, and sets it against Go First and the Cape Town Convention gap. The lesson to test: plan approval is not recovery.</p>`)}</div>`;
+    ladder($("#jt_l"), ["FY2019", "FY2020", "FY2021"], [3120.3, 2444.5, 2167.9], "cr", "#00b3ff");
+  } },
+];
+
+/* ---------------- rail + routing ---------------- */
+const PROJ = { 1: "P1 · Capital structure lab", 3: "P3 · Covenants & LMEs", 5: "P5 · DHFL autopsy", 6: "P6 · Aviation distress" };
+const rail = $("#rail"), view = $("#case"), ptabs = $("#ptabs");
+let curP = 0;
+ptabs.innerHTML = `<button class="btn" data-p="0">all ${CASES.length}</button>` + Object.entries(PROJ).map(([k, v]) => `<button class="btn" data-p="${k}">${v} · ${CASES.filter((c) => c.proj == k).length}</button>`).join("");
+function drawRail(p) {
+  curP = +p; ptabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.p === curP));
+  rail.innerHTML = CASES.filter((c) => !curP || c.proj === curP).map((c) => `<button class="file" data-id="${c.id}" style="--c:${c.c}"><span class="flag">${c.flag}</span><div class="k">${c.kind}</div><div class="n">${c.name}</div><div class="t">${c.t}</div></button>`).join("");
+}
+ptabs.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; drawRail(b.dataset.p); const f = CASES.find((c) => !curP || c.proj === curP); open(f.id, false, curP ? "p" + curP : null); });
+function open(id, scroll, hashOverride) {
+  const c = CASES.find((x) => x.id === id) || CASES[0];
+  if (curP && c.proj !== curP) drawRail(0);
+  rail.querySelectorAll(".file").forEach((f) => f.classList.toggle("on", f.dataset.id === c.id));
+  view.style.setProperty("--accent", c.c);
+  view.innerHTML = `<div class="ch"><div><div class="eyebrow" style="color:${c.c}">${c.kind} · ${c.flag}</div><h2>${c.head}</h2><p class="sub">${c.sub}</p></div></div><div id="cbody"></div>`;
+  c.render($("#cbody"));
+  history.replaceState(null, "", "#" + (hashOverride || c.id)); lastHash = location.hash;
+  if (scroll) view.scrollIntoView({ behavior: "smooth", block: "start" });
+  const fb = rail.querySelector(`[data-id="${c.id}"]`); if (fb) rail.scrollTo({ left: fb.offsetLeft - rail.clientWidth / 2 + fb.clientWidth / 2, behavior: "smooth" });
+}
+rail.addEventListener("click", (e) => { const b = e.target.closest(".file"); if (b) open(b.dataset.id, true); });
+function route(first) {
+  const h0 = location.hash.slice(1), pm = /^p(\d+)$/.exec(h0);
+  if (pm && PROJ[pm[1]]) { drawRail(pm[1]); open(CASES.find((c) => c.proj === +pm[1]).id, false, h0); setTimeout(() => ptabs.scrollIntoView({ block: "start" }), first ? 300 : 0); }
+  else { const ok = CASES.some((c) => c.id === h0); if (first || ok) { drawRail(0); open(ok ? h0 : "dhfl", false); } if (ok) setTimeout(() => view.scrollIntoView({ block: "start" }), first ? 300 : 0); }
+}
+let lastHash = location.hash;
+window.addEventListener("hashchange", () => { if (location.hash !== lastHash) route(false); });
+route(true);
+
+/* ---------------- roadmap ---------------- */
+const RM = [
+  [1, "Full capital structure reconstruction lab", "Vedanta, AMC, Bhushan, Spirit (stood in for Carnival), DHFL", "done", 100],
+  [2, "Distressed valuation & recovery engine", "Essar, Bhushan, Alok: model the IBC recoveries, then check against reality", "", 0],
+  [3, "Covenants, creditor violence & LMEs", "J.Crew, Serta, Windstream, Chewy/PetSmart done; Revlon next", "wip", 80],
+  [4, "The IBC database", "30+ CIRP outcomes quantified: the moat project", "", 0],
+  [5, "End-to-end case autopsy: DHFL", "Full case study + a recovery model tested against what actually happened", "done", 100],
+  [6, "Aviation distress: Jet vs Go First", "Why aircraft leave India; Spirit and Hertz as the US control group", "wip", 15],
+  [7, "Out-of-court playbook", "CDR, SDR, S4A, ARCs, exchange offers", "", 0],
+  [8, "Distressed fund economics", "How the money is actually made", "", 0],
+  [9, "Special situations adjacencies", "Real estate, holdco arbs, stressed-but-not-dead", "", 0],
+  [10, "Capstone: the live book", "Three real pitches", "", 0],
+];
+$("#roadmap").innerHTML = RM.map(([n, h, p, s, pc]) => `<div class="rm ${s}"><div class="no">${String(n).padStart(2, "0")}</div><div><h4>${h}</h4><p>${p}</p></div><div class="st" style="color:${s === "done" ? "var(--ok)" : s === "wip" ? "var(--accent)" : "#555"}">${s === "done" ? "done" : s === "wip" ? "in progress" : "queued"}<div class="pb"><i style="width:${pc}%"></i></div></div></div>`).join("");
+
+K.init();
+})();
+</script>
+<script src="/_kit/track.js" defer></script>
+</body>
+</html>

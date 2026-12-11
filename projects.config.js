@@ -10,6 +10,13 @@ module.exports = [
   // ---- hand-built feature pages ----
   {
     static: true,
+    slug: "distressed",
+    title: "The Workout Room",
+    tagline: "Distressed debt casebook: DHFL, Serta, J.Crew, Windstream, Chewy, Vedanta, Spirit, AMC, Bhushan, Jet. Interactive waterfalls, uptiers, trapdoors and recoveries.",
+    tag: "DISTRESSED",
+  },
+  {
+    static: true,
     slug: "paper-castles",
     title: "Paper Castles",
     tagline: "Thesis: how the 2008 crisis was built card by card. Interactive leverage lab, Fed timeline, the fall of titans.",

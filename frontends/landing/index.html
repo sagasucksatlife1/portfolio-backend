@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GOLD DIGGER — Kartikeya Singh</title>
-<meta name="description" content="Kartikeya Singh — quant, analyst, and CS student. Theses on 2008, tokenised markets and 34 dead strategies; RL, a strategy desk, and projects pulled live from GitHub.">
+<meta name="description" content="Kartikeya Singh — quant and distressed-debt analyst. Ten distressed case files (DHFL, Serta, J.Crew, Windstream, Vedanta…), theses on 2008, tokenised markets and 34 dead strategies; RL, a strategy desk, and live GitHub projects.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/_kit/kit.css">
 <style>
@@ -92,11 +92,84 @@
   .nums .t { font-size: 13px; color: var(--mute); }
   .nums .egg { cursor: pointer; user-select: none; }
 
-  /* edge meter */
-  .edge { display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: center; }
-  @media (max-width: 860px) { .edge { grid-template-columns: 1fr; } }
-  .edge input[type=range] { width: 100%; }
-  .edge .big { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; }
+  /* crafts */
+  .crafts { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+  @media (max-width: 960px) { .crafts { grid-template-columns: 1fr; } }
+  .crafts input[type=range] { width: 100%; }
+  .crafts .big { font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; }
+  .ful { display: grid; gap: 8px; margin: 18px 0 8px; }
+  .ful .row { display: grid; grid-template-columns: 130px 1fr 64px; gap: 12px; align-items: center; font-size: 12px; }
+  .ful .row b { font-family: var(--display); font-size: 12px; text-transform: uppercase; display: block; }
+  .ful .row small { color: var(--mute); font-size: 10px; letter-spacing: .1em; }
+  .ful .bar { height: 30px; background: #141414; border: 1px solid #222; position: relative; overflow: hidden; }
+  .ful .bar i { position: absolute; inset: 0 auto 0 0; background: #3dff8f; transition: width .35s cubic-bezier(.2,.8,.2,1), background .3s; }
+  .ful .row.fz .bar { border-color: var(--y); box-shadow: 0 0 0 1px var(--y), 0 0 24px #e8ff0040; }
+  .ful .row.fz .bar i { background: var(--y); }
+  .ful .row.fz b::after { content: " ◆ fulcrum"; color: var(--y); font-size: 10px; letter-spacing: .1em; }
+  .ful .row.dead .bar i { background: #ff3b3b; }
+  .ful .pct { font-family: var(--display); font-weight: 800; text-align: right; }
+  .pres { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .pres button { background: #111; color: var(--mute); border: 1px solid #2a2a2a; font: inherit; font-size: 10.5px; letter-spacing: .15em; text-transform: uppercase; padding: 8px 10px; cursor: pointer; }
+  .pres button:hover, .pres button.on { color: #000; background: var(--y); border-color: var(--y); }
+  .clockbar { height: 14px; background: #141414; border: 1px solid #222; position: relative; margin: 8px 0 2px; }
+  .clockbar i { position: absolute; inset: 0 auto 0 0; transition: width .3s; }
+
+  /* the deck: horizontal, scroll-driven card rail */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chips button { background: transparent; color: var(--mute); border: 1px solid #2a2a2a; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; transition: all .2s; }
+  .chips button sup { color: var(--y); margin-left: 4px; }
+  .chips button:hover { color: #fff; border-color: #555; }
+  .chips button.on { background: var(--y); color: #000; border-color: var(--y); }
+  .chips button.on sup { color: #000; }
+  .deck { position: relative; }
+  .deck .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .deck .bar2 { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .deck .ctr { font-family: var(--display); font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; white-space: nowrap; }
+  .deck .ctr span { color: var(--mute); font-size: .55em; }
+  .track { display: flex; gap: 22px; padding: 10px max(24px, calc((100vw - 1240px) / 2 + 24px)) 26px; will-change: transform; perspective: 1400px; }
+  .track .fc { flex: 0 0 min(400px, 84vw); min-height: 500px; transform-style: preserve-3d; }
+  .track .fc.big { flex-basis: min(540px, 88vw); }
+  .track .fc .viz { height: 210px; }
+  .track .fc .inner { transition: transform .25s ease-out; }
+  .track .fc.ghost { flex-basis: min(320px, 80vw); border-style: dashed; justify-content: center; align-items: center; text-align: center; padding: 30px; color: var(--mute); }
+  .track .fc.ghost:hover { transform: none; box-shadow: none; }
+  .rail-prog { height: 2px; background: #1a1a1a; position: relative; }
+  .rail-prog i { position: absolute; inset: 0 auto 0 0; background: var(--y); width: 0; }
+  .deck .hint { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--mute); }
+  .deck.flat .pin { position: static; height: auto; }
+  .deck.flat .track { overflow-x: auto; scroll-snap-type: x mandatory; transform: none !important; }
+  .deck.flat .track .fc { scroll-snap-align: center; }
+  .fc .num small { font-size: .45em; color: var(--mute); margin-left: 6px; letter-spacing: .1em; }
+
+  /* tearsheet on me */
+  .ts { max-width: 1100px; border: 1px solid var(--line); background: var(--panel); }
+  .ts .hd { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-bottom: 1px solid var(--line); }
+  .ts .hd > div { padding: 16px 20px; border-right: 1px solid var(--line); }
+  .ts .hd small { display: block; font-size: 10px; letter-spacing: .2em; color: var(--mute); text-transform: uppercase; margin-bottom: 6px; }
+  .ts .hd b { font-family: var(--display); font-size: 15px; text-transform: uppercase; }
+  .ts .bd2 { display: grid; grid-template-columns: 1.4fr 1fr; }
+  @media (max-width: 900px) { .ts .bd2 { grid-template-columns: 1fr; } }
+  .ts .col { padding: 24px; }
+  .ts .col + .col { border-left: 1px solid var(--line); }
+  .ts h4 { font-family: var(--display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 14px; }
+  .tr8 { border: 1px solid #222; margin-bottom: 6px; cursor: pointer; background: #0b0b0b; transition: border-color .2s; }
+  .tr8:hover { border-color: #444; }
+  .tr8 .h { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; position: relative; overflow: hidden; }
+  .tr8 .h::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--f, 0%); background: color-mix(in srgb, var(--a) 16%, transparent); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .tr8 .h > * { position: relative; }
+  .tr8 .h b { font-family: var(--display); font-size: 13px; text-transform: uppercase; }
+  .tr8 .h small { color: var(--a); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .tr8 .h em { font-style: normal; font-size: 11px; color: var(--mute); letter-spacing: .1em; }
+  .tr8 .x { max-height: 0; overflow: hidden; transition: max-height .4s; }
+  .tr8 .x p { margin: 0; padding: 0 14px 14px; color: var(--mute); font-size: 13.5px; }
+  .tr8.open { border-color: var(--a); }
+  .tr8.open .x { max-height: 200px; }
+  .tr8.fz { border-color: var(--y); }
+  .cov { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+  .cov li { counter-increment: c; padding: 10px 0 10px 38px; border-bottom: 1px solid var(--line); position: relative; font-size: 13.5px; color: var(--mute); }
+  .cov li::before { content: "§" counter(c); position: absolute; left: 0; top: 10px; color: var(--y); font-family: var(--display); font-weight: 800; font-size: 13px; }
+  .cov li b { color: #fff; font-weight: 600; }
+  .stamp { white-space: nowrap; font-size: 11px !important; display: inline-block; border: 2px solid var(--p); color: var(--p); padding: 6px 12px; font-family: var(--display); font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; transform: rotate(-4deg); margin-top: 16px; }
 
   /* button */
   .dnp { text-align: center; }
@@ -108,13 +181,6 @@
   .burst { position: fixed; pointer-events: none; font-family: var(--display); font-weight: 900; z-index: 90; animation: burst 1.1s ease-out forwards; }
   @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
 
-  /* dossier */
-  .dos { max-width: 980px; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-  .dos > div { background: var(--bg); display: grid; grid-template-columns: 180px 1fr; gap: 26px; padding: 28px; transition: background .25s; }
-  .dos > div:hover { background: #0f0f0f; }
-  .dos h4 { font-family: var(--display); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 0; }
-  .dos p { margin: 0; color: var(--mute); font-size: 14px; }
-  @media (max-width: 640px) { .dos > div { grid-template-columns: 1fr; gap: 8px; } }
 
   /* say hi */
   .hi h2 { font-size: clamp(3.6rem, 15vw, 12rem); font-weight: 900; text-transform: uppercase; letter-spacing: -.05em; line-height: .88; margin: 0 0 40px; cursor: pointer; user-select: none; }
@@ -149,10 +215,10 @@
 <section class="hero">
   <canvas id="paths"></canvas>
   <div class="wrap">
-    <div class="rot">quant · <span class="w" id="rot">probability</span></div>
+    <div class="rot">quant × distressed · <span class="w" id="rot">probability</span></div>
     <h1><span><span class="l">GOLD</span></span><span class="outline"><span class="l" style="animation-delay:.12s">DIGGER</span></span></h1>
     <div class="hero-foot">
-      <p class="lede" style="margin:0">yes, that's the alias. <b style="color:#fff">kartikeya singh</b> runs the numbers. three theses, one RL agent that lost to a rule, and a desk of strategies that survived.</p>
+      <p class="lede" style="margin:0">yes, that's the alias. <b style="color:#fff">kartikeya singh</b> runs the numbers on things that break: ten distressed case files, three theses, one RL agent that lost to a rule, and a desk of strategies that survived.</p>
       <span class="tag">scroll down, there's more ↓</span>
     </div>
   </div>
@@ -163,34 +229,32 @@
 <section>
   <div class="wrap">
     <div class="eyebrow rv">01 /// the manifesto</div>
-    <p class="manifesto" id="manifesto">Markets are pure chaos. I don't predict them — I price the odds. No gurus, no candle astrology, no 'trust me bro'. Just probability, code, and a mildly unhealthy obsession with being right.</p>
+    <p class="manifesto" id="manifesto">Every company has a breaking point. I go looking for it. When the stock says zero and the headlines say dead, someone still owns the claim that decides who gets paid. I read the indenture, run the waterfall, count the covenants, and price what everyone else is too scared to hold. Chaos is just recovery nobody has priced yet.</p>
   </div>
 </section>
 <div class="marq"><div class="tr" id="marq"></div></div>
 
-<!-- LAB: featured -->
-<section id="lab">
+<!-- LAB: the deck -->
+<section id="lab" style="padding-bottom:0">
   <div class="wrap">
     <div class="sec-h rv">
       <div><div class="eyebrow">02 /// the lab</div><h2>Stuff I <span class="outline">Built</span></h2></div>
-      <p class="mute small" style="max-width:360px;margin:0">five hand-built pages, each designed around what's inside. interactive charts, live demos, the works. hover one.</p>
+      <p class="mute small" style="max-width:380px;margin:0">every project in one deck, and it keeps growing. keep scrolling: the deck moves sideways. filter by desk, hover a card, pick one.</p>
     </div>
-    <div class="feat" id="feat"></div>
   </div>
 </section>
-
-<!-- LAB: github -->
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-h rv">
-      <div><div class="eyebrow" style="color:var(--c)">02.5 /// from github</div><h2 style="font-size:clamp(2rem,5vw,3.6rem)">Pulled <span class="outline" style="-webkit-text-stroke-color:var(--c)">Live</span></h2></div>
-      <p class="mute small" style="max-width:360px;margin:0">straight from my repos, refreshed every few minutes. each one opens its own playground — readme, files, notebooks.</p>
+<div class="deck" id="deck">
+  <div class="pin">
+    <div class="wrap bar2">
+      <div class="chips" id="chips"></div>
+      <div class="ctr" id="ctr">01 <span>/ 00</span></div>
     </div>
-    <div class="gh" id="gh"><div class="gc skel"></div><div class="gc skel"></div><div class="gc skel"></div></div>
+    <div class="track" id="track"></div>
+    <div class="wrap"><div class="rail-prog"><i id="rprog"></i></div><div class="hint" style="margin-top:10px" id="hint">scroll ↓ to deal the cards →</div></div>
   </div>
-</section>
+</div>
 
-<!-- NUMBERS -->
+
 <section>
   <div class="wrap">
     <div class="eyebrow rv">03 /// write that down. seriously.</div>
@@ -203,28 +267,43 @@
   </div>
 </section>
 
-<!-- EDGE TOY -->
+<!-- CRAFTS -->
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="eyebrow rv">03.5 /// how much edge is enough?</div>
-    <div class="edge card rv">
-      <div>
-        <h3>Drag the edge. Watch 200 coin-flippers.</h3>
-        <p class="mute small">Each line is a trader betting 2% a flip for 500 flips. A tiny edge looks like nothing on one path, and like everything across many.</p>
-        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">win probability</label>
-        <div class="big" id="pv" style="color:var(--y)">51.0%</div>
-        <input type="range" id="pr" min="47" max="56" step=".5" value="51">
-        <div class="grid g2" style="margin-top:18px;gap:10px">
-          <div class="stat"><div class="n" id="pUp" style="font-size:1.8rem">—</div><div class="l">finish up</div></div>
-          <div class="stat"><div class="n" id="pMed" style="font-size:1.8rem;color:var(--ink)">—</div><div class="l">median result</div></div>
+    <div class="eyebrow rv">03.5 /// two minutes in a workout room</div>
+    <div class="crafts">
+      <div class="card rv">
+        <h3>Find the fulcrum.</h3>
+        <p class="mute small">A company owes $1.5bn. It's worth less than that. Paid in order of seniority, someone gets everything, someone gets nothing, and one class gets <i>some</i>. That's the fulcrum: the claim that ends up owning the company. Drag the value.</p>
+        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">enterprise value</label>
+        <div class="big" id="evv" style="color:var(--y)">$820M</div>
+        <input type="range" id="ev" min="0" max="1800" step="10" value="820">
+        <div class="pres" id="pres"><button data-ev="1150">base case</button><button data-ev="820" class="on">earnings miss</button><button data-ev="520">fraud found</button><button data-ev="1650">a buyer shows up</button></div>
+        <div class="ful" id="ful"></div>
+        <div class="grid g2" style="gap:10px;margin-top:16px">
+          <div><label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">buy the fulcrum at</label><div class="big" id="bpv" style="font-size:1.8rem">40¢</div><input type="range" id="bp" min="5" max="95" value="40"></div>
+          <div class="stat"><div class="n" id="bret" style="font-size:1.8rem">—</div><div class="l" id="bretl">return if value holds</div></div>
         </div>
+        <p class="small mute" style="margin-top:10px">Hypothetical company. Absolute priority, no fees, no fights. Real life is the opposite of that: see <a href="/p/distressed/#p3">the covenant files</a>.</p>
       </div>
-      <div class="chart" id="edgeChart"></div>
+      <div class="card rv">
+        <h3>The clock is a creditor too.</h3>
+        <p class="mute small">The headline recovery is what gets reported. What you actually earn depends on how long the process takes. India's IBC was meant to take 330 days. Plenty took twice that.</p>
+        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">headline recovery</label><div class="big" id="hrv" style="font-size:1.8rem;color:var(--y)">43¢</div><input type="range" id="hr" min="5" max="95" value="43">
+        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase;display:block;margin-top:12px">time to resolve</label><div class="big" id="tmv" style="font-size:1.8rem">20 months</div><input type="range" id="tm" min="3" max="72" value="20">
+        <label class="small mute" style="letter-spacing:.15em;text-transform:uppercase;display:block;margin-top:12px">your cost of money</label><div class="big" id="drv" style="font-size:1.8rem">12%</div><input type="range" id="dr" min="6" max="25" value="12">
+        <div style="margin-top:18px"><div class="small mute">headline</div><div class="clockbar"><i id="cb1" style="background:#444"></i></div><div class="small mute" style="margin-top:8px">what it's worth today</div><div class="clockbar"><i id="cb2" style="background:var(--y)"></i></div></div>
+        <div class="grid g2" style="gap:10px;margin-top:16px">
+          <div class="stat"><div class="n" id="pvv" style="font-size:1.8rem">—</div><div class="l">value today</div></div>
+          <div class="stat"><div class="n" id="lost" style="font-size:1.8rem;color:var(--p)">—</div><div class="l">eaten by the clock</div></div>
+        </div>
+        <p class="small mute" style="margin-top:10px">DHFL: 42.8% on paper, 39.7% once you discount the bond. <a href="/p/distressed/#p5">The autopsy →</a></p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- BUTTON -->
+
 <section class="dnp">
   <div class="eyebrow rv" style="color:var(--mute)">04 /// moment of weakness</div>
   <button id="dnp">do not press</button>
@@ -236,17 +315,43 @@
   <div class="wrap">
     <div class="eyebrow rv">05 /// the dossier</div>
     <h2 class="rv" style="font-size:clamp(2.4rem,7vw,5.4rem);text-transform:uppercase;font-weight:900;letter-spacing:-.04em">Who Is <span class="outline">This Guy?</span></h2>
-    <p class="mute rv" style="margin-bottom:40px">kartikeya singh. new delhi. somewhere between a quant, an analyst, and a cs student.</p>
-    <div class="dos rv">
-      <div><h4 style="color:var(--y)">the theses</h4><p>three papers, all interactive here: <a href="/p/paper-castles/">paper castles</a> (how 2008 was built), <a href="/p/markets-rewritten/">markets rewritten</a> (tokenised velocity in a thin market) and <a href="/p/what-didnt-work/">what didn't work</a> (an autopsy of 34 strategies). the first two are on SSRN.</p></div>
-      <div><h4 style="color:var(--p)">the double life</h4><p>second-year computer science at manipal jaipur. also an investment analyst at a wealth management firm — IPO valuations, grey-market pricing, real portfolios. the two halves keep each other honest.</p></div>
-      <div><h4 style="color:var(--c)">the toolkit</h4><p>mostly self-taught the quant pipeline: black-scholes and greeks, monte carlo, GARCH, pairs trading, credit risk (PD/LGD/EAD), and lately reinforcement learning. i learn things by building them and seeing where they break.</p></div>
-      <div><h4 style="color:var(--y)">the extras</h4><p>certified in yale's financial markets course. co-writing research on market structure with a strategist i respect. always have a few more projects half-built than i'd like to admit.</p></div>
+    <p class="mute rv" style="margin-bottom:34px">i write tearsheets on companies. fair's fair: here's one on me. click a tranche.</p>
+    <div class="ts rv">
+      <div class="hd">
+        <div><small>issuer</small><b>Kartikeya Singh</b></div>
+        <div><small>ticker</small><b style="color:var(--y)">GD★</b></div>
+        <div><small>domicile</small><b>New Delhi</b></div>
+        <div><small>rating</small><b>NR <span class="mute" style="font-size:11px">(unrated, undervalued)</span></b></div>
+        <div><small>outlook</small><b style="color:var(--green)">positive</b></div>
+      </div>
+      <div class="bd2">
+        <div class="col">
+          <h4>Capital structure <span class="mute" style="font-size:11px">· senior to junior</span></h4>
+          <div id="stack"></div>
+          <div style="margin-top:16px"><label class="small mute" style="letter-spacing:.15em;text-transform:uppercase">how much do you believe in him?</label><input type="range" id="belief" min="0" max="100" value="62" style="width:100%"><div class="small" id="beliefT" style="margin-top:6px;color:var(--mute)"></div></div>
+        </div>
+        <div class="col">
+          <h4>Covenants</h4>
+          <ul class="cov">
+            <li><b>Maintenance:</b> ship something every week. tested quarterly, never waived.</li>
+            <li><b>Negative pledge:</b> no candle astrology, no gurus, no "trust me bro".</li>
+            <li><b>J.Crew blocker:</b> no trapdoors on this site. everything worth seeing is in plain sight.</li>
+            <li><b>Most-favoured nation:</b> send him a good idea and he'll send one back.</li>
+          </ul>
+          <h4 style="margin-top:22px">Risk factors</h4>
+          <ul class="cov">
+            <li>19 years old. may know less than he thinks. <b>mitigant:</b> he checks.</li>
+            <li>concentrated exposure to espresso. no hedge available.</li>
+            <li>keeps more projects half-built than he'd like to admit.</li>
+          </ul>
+          <div class="stamp">analyst's call: buy before the re-rating</div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- SAY HI -->
+
 <section id="hi" class="hi">
   <div class="wrap">
     <div class="eyebrow rv">06 /// the exit</div>
@@ -299,33 +404,39 @@
   })();
 
   /* rotating word */
-  const words = ["probability", "volatility", "chaos", "convexity", "fat tails", "mean reversion"]; let wi = 0;
+  const words = ["probability", "the fulcrum", "recovery", "convexity", "covenants", "fat tails", "the waterfall", "mean reversion"]; let wi = 0;
   setInterval(() => { const e = $("#rot"); e.style.opacity = 0; setTimeout(() => { e.textContent = words[++wi % words.length]; e.style.opacity = 1; }, 250); }, 2200);
   $("#rot").style.transition = "opacity .25s";
 
   /* ticker */
-  const tk = [["NIFTY", 1], ["GOLD", 1], ["VIX", 0], ["SPY", 1], ["USDINR", 0], ["BTC", 1], ["TLT", 0], ["SHARPE", 1], ["GURUS", 0], ["CANDLE ASTROLOGY", 0], ["COFFEE", 1], ["ALPHA", 1]];
+  const tk = [["NIFTY", 1], ["HY SPREADS", 1], ["VIX", 0], ["DHFL NCD", 1], ["USDINR", 0], ["SERTA 1L", 0], ["RECOVERY", 1], ["GOLD", 1], ["SHARPE", 1], ["GURUS", 0], ["CANDLE ASTROLOGY", 0], ["COFFEE", 1], ["ALPHA", 1]];
   const tkHtml = tk.map(([n, u]) => { const ch = (Math.random() * 3.2).toFixed(2); return `<span>${n} <span class="${u ? "u" : "d"}">${u ? "▲" : "▼"} ${ch}%</span></span>`; }).join("");
   $("#ticker").innerHTML = tkHtml + tkHtml;
 
   /* manifesto word reveal */
-  const m = $("#manifesto"), hl = ["chaos.", "odds.", "probability,", "code,", "right."];
+  const m = $("#manifesto"), hl = ["breaking", "point.", "zero", "dead,", "indenture,", "waterfall,", "covenants,", "scared", "Chaos", "recovery"];
   m.innerHTML = m.textContent.split(" ").map((w) => `<span class="w${hl.includes(w) ? " hl" : ""}">${w}</span>`).join(" ");
   const ws = [...m.querySelectorAll(".w")];
   const onScroll = () => { const r = m.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))); const n = Math.round(p * ws.length); ws.forEach((w, i) => w.classList.toggle("on", i < n)); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  const mq = ["fuck around & find out", "pretty charts ≠ profits", "no candle astrology", "pressing $ won't print money", "price the odds", "the survivors pay rent"].map((t) => `<span>${t} ✦</span>`).join("");
+  const mq = ["find the fulcrum", "read the indenture", "pretty charts ≠ profits", "cash is a fact, ebitda is an opinion", "absolute priority (mostly)", "no candle astrology", "own the claim, not the headline", "the survivors pay rent"].map((t) => `<span>${t} ✦</span>`).join("");
   $("#marq").innerHTML = mq + mq;
 
-  /* ---------- featured cards with live mini-visuals ---------- */
+  /* ---------- the deck: every project, one scroll-driven rail ---------- */
   const F = [
-    { slug: "paper-castles", a: "#ff2d55", tag: "thesis · 2008", t: "Paper Castles", d: "How the 2008 crisis was built, card by card. Leverage lab, Fed timeline, the fall of the titans.", kp: [["30:1", "leverage"], ["3.3%", "to wipe out"]], viz: "castle", big: 1 },
-    { slug: "markets-rewritten", a: "#00f0ff", tag: "thesis · tokens", t: "Markets Rewritten", d: "Tokenised velocity in a thin market. India's runway to its liquidity ceiling: 9 years → 6.", kp: [["0.43", "LCI 2024"], ["9→6", "years"]], viz: "dots", big: 1 },
-    { slug: "what-didnt-work", a: "#e8ff00", tag: "thesis · 34", t: "What Didn't Work", d: "An autopsy of 34 systematic strategies: why each one died, and a live look-ahead demo.", kp: [["34", "strategies"], ["3.67", "fake sharpe"]], viz: "graves" },
-    { slug: "rl-trading", a: "#3dff8f", tag: "project · RL", t: "The Agent Lost to a Rule", d: "A PPO allocator vs a no-trade band, walk-forward at 1×–3× costs. The rule won.", kp: [["0.54", "agent"], ["0.82", "rule"]], viz: "race" },
-    { slug: "strategies", a: "#ff007f", tag: "desk · 6 live", t: "Strategy Desk", d: "The 6 strategies that survived. Pick one: equity, drawdown, holdout, thesis and code.", kp: [["0.90", "best sharpe"], ["6", "validated"]], viz: "equity" },
+    { cat: "dist", slug: "distressed", a: "#ffb000", tag: "distressed · hub", t: "The Workout Room", d: "The distressed casebook. Ten case files from primary filings: waterfalls you can drag, uptiers, trapdoors, recoveries.", kp: [["10", "case files"], ["4", "roadmap projects"]], viz: "stack", big: 1 },
+    { cat: "dist", slug: "distressed/#p5", a: "#ff4d2e", tag: "P5 · autopsy", t: "DHFL: The Autopsy", d: "A funding run that exposed a ₹14,000 cr fraud. A full case study plus a recovery model, tested against what actually happened.", kp: [["39.7%", "PV recovery"], ["₹87k cr", "claims"]], viz: "waterfall" },
+    { cat: "dist", slug: "distressed/#p3", a: "#7dffcf", tag: "P3 · covenants & LMEs", t: "Creditor Violence", d: "J.Crew's trapdoor, Serta's uptier, Windstream's dormant covenant, Chewy's 20% dividend. Four canon cases, playable.", kp: [["4/5", "canon cases"], ["$310M", "one judgment"]], viz: "trapdoor" },
+    { cat: "dist", slug: "distressed/#p1", a: "#e8ff00", tag: "P1 · capital structure", t: "Capital Structure Lab", d: "Tearsheets on Vedanta, AMC, Bhushan Steel and Spirit Airlines: who's secured, who's structurally subordinated, who's toast.", kp: [["4", "tearsheets"], ["$12M", "vedanta parent cash"]], viz: "ladder" },
+    { cat: "dist", slug: "distressed/#p6", a: "#00b3ff", tag: "P6 · in progress", t: "Aviation Distress", d: "Jet Airways: downgraded in 2018 with a ₹7,700 cr wall of repayments, grounded in 2019. Go First is next.", kp: [["₹7.7k cr", "3-yr wall"], ["WIP", "status"]], viz: "plane" },
+    { cat: "thesis", slug: "paper-castles", a: "#ff2d55", tag: "thesis · 2008", t: "Paper Castles", d: "How the 2008 crisis was built, card by card. Leverage lab, Fed timeline, the fall of the titans.", kp: [["30:1", "leverage"], ["3.3%", "to wipe out"]], viz: "castle", big: 1 },
+    { cat: "thesis", slug: "markets-rewritten", a: "#00f0ff", tag: "thesis · tokens", t: "Markets Rewritten", d: "Tokenised velocity in a thin market. India's runway to its liquidity ceiling: 9 years → 6.", kp: [["0.43", "LCI 2024"], ["9→6", "years"]], viz: "dots" },
+    { cat: "thesis", slug: "what-didnt-work", a: "#e8ff00", tag: "thesis · 34", t: "What Didn't Work", d: "An autopsy of 34 systematic strategies: why each one died, and a live look-ahead demo.", kp: [["34", "strategies"], ["3.67", "fake sharpe"]], viz: "graves" },
+    { cat: "quant", slug: "rl-trading", a: "#3dff8f", tag: "project · RL", t: "The Agent Lost to a Rule", d: "A PPO allocator vs a no-trade band, walk-forward at 1×–3× costs. The rule won.", kp: [["0.54", "agent"], ["0.82", "rule"]], viz: "race" },
+    { cat: "quant", slug: "strategies", a: "#ff007f", tag: "desk · 6 live", t: "Strategy Desk", d: "The 6 strategies that survived. Pick one: equity, drawdown, holdout, thesis and code.", kp: [["0.90", "best sharpe"], ["6", "validated"]], viz: "equity" },
   ];
-  const feat = $("#feat");
+  const CATS = [["all", "everything"], ["dist", "distressed"], ["thesis", "theses"], ["quant", "quant & rl"], ["gh", "github"]];
+  const PFX = { dist: "D", thesis: "T", quant: "Q", gh: "G" };
   function svgEl(n, at) { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const k in at) e.setAttribute(k, at[k]); return e; }
   const VIZ = {
     castle(s, c, card) { // house of cards that collapses on hover
@@ -348,6 +459,40 @@
       s.append(p1, p2); s.append(Object.assign(svgEl("text", { x: 8, y: 20, fill: c, "font-size": 12, "font-family": "JetBrains Mono" }), { textContent: "rule 0.82" }), Object.assign(svgEl("text", { x: 8, y: 36, fill: "#888", "font-size": 12, "font-family": "JetBrains Mono" }), { textContent: "agent 0.54" }));
       K.onView(s, () => { K.drawIn(p1, 2200); K.drawIn(p2, 2200); });
     },
+    stack(s, c) { // capital stack with a value line sweeping through it; fulcrum lights up
+      const T = [["DIP", 150], ["1L TERM LOAN", 600], ["2L NOTES", 300], ["UNSECURED", 450]], tot = 1500, rows = [];
+      let y = 14; T.forEach(([n, a]) => { const h = a / tot * 170, g = svgEl("g", {}); const bg = svgEl("rect", { x: 40, y, width: 320, height: h - 4, fill: "#151515", stroke: "#2a2a2a" }), fl = svgEl("rect", { x: 40, y, width: 0, height: h - 4, fill: "#3dff8f" }), tx = svgEl("text", { x: 48, y: y + Math.min(h - 4, 30) / 2 + 4, fill: "#fff", "font-size": 10, "font-family": "JetBrains Mono" }); tx.textContent = n; g.append(bg, fl, tx); s.appendChild(g); rows.push({ a, fl, bg }); y += h; });
+      const eq = svgEl("text", { x: 48, y: 204, fill: "#666", "font-size": 10, "font-family": "JetBrains Mono" }); eq.textContent = "EQUITY · wiped"; s.appendChild(eq);
+      let t = 0; (function f() { t += .008; const ev = 750 + Math.sin(t) * 520; let left = ev; rows.forEach((r) => { const got = Math.max(0, Math.min(r.a, left)); left -= r.a; const fz = got > 0 && got < r.a; r.fl.setAttribute("width", 320 * got / r.a); r.fl.setAttribute("fill", fz ? c : got >= r.a ? "#3dff8f" : "#ff3b3b"); r.bg.setAttribute("stroke", fz ? c : "#2a2a2a"); }); requestAnimationFrame(f); })();
+    },
+    waterfall(s, c) { // value pours down the ranks: R1 half full, the rest dry
+      const R = [["R1", .5], ["R2", 0], ["R3", 0], ["R4", 0]];
+      R.forEach(([n, f], i) => { const x = 30 + i * 92, y = 40 + i * 34, bg = svgEl("rect", { x, y, width: 70, height: 150 - i * 34, fill: "#131313", stroke: "#2a2a2a" }), w = svgEl("rect", { x, y: 190, width: 70, height: 0, fill: c, opacity: .85 }), tx = svgEl("text", { x: x + 4, y: y - 6, fill: "#999", "font-size": 11, "font-family": "JetBrains Mono" }); tx.textContent = n + (f ? " · 50¢" : " · 0¢"); s.append(bg, w, tx);
+        if (f) K.onView(s, () => { w.style.transition = "all 1.6s cubic-bezier(.2,.8,.2,1)"; requestAnimationFrame(() => { w.setAttribute("y", 190 - (150 - i * 34) * f); w.setAttribute("height", (150 - i * 34) * f); }); }); });
+      const drop = svgEl("path", { d: "M65 0 L65 40", stroke: c, "stroke-width": 3, "stroke-dasharray": "4 6" }); drop.innerHTML = '<animate attributeName="stroke-dashoffset" from="20" to="0" dur=".6s" repeatCount="indefinite"/>'; s.appendChild(drop);
+    },
+    trapdoor(s, c) { // IP walks out through a chain of entities
+      const N = ["LOAN PARTY", "RESTRICTED", "UNRESTR.", "CAYMAN"], bx = [];
+      N.forEach((n, i) => { const x = 14 + i * 97, r = svgEl("rect", { x, y: 92, width: 84, height: 50, fill: "#121212", stroke: i ? "#333" : c }), t = svgEl("text", { x: x + 6, y: 156, fill: "#888", "font-size": 9, "font-family": "JetBrains Mono" }); t.textContent = n; s.append(r, t); bx.push(r); if (i) s.appendChild(svgEl("path", { d: `M${x - 12} 117 l8 0`, stroke: "#555", "stroke-width": 2 })); });
+      const ip = svgEl("rect", { x: 40, y: 106, width: 22, height: 22, fill: c }); ip.style.transition = "transform .9s cubic-bezier(.6,0,.3,1)"; s.appendChild(ip);
+      const lb = svgEl("text", { x: 14, y: 40, fill: c, "font-size": 12, "font-family": "JetBrains Mono" }); lb.textContent = "collateral: 100%"; s.appendChild(lb);
+      let k = 0; setInterval(() => { k = (k + 1) % 5; const st = Math.min(k, 3); ip.style.transform = `translateX(${st * 97}px)`; bx.forEach((b, i) => b.setAttribute("stroke", i === st ? c : "#333")); lb.textContent = st === 3 ? "collateral: gone" : st ? "collateral: leaving…" : "collateral: 100%"; lb.setAttribute("fill", st === 3 ? "#ff3b3b" : c); }, 1100);
+    },
+    ladder(s, c) { // maturity wall rising
+      const v = [24, 21, 5, 5, 9, 20, 41], mx = 41;
+      v.forEach((a, i) => { const h = a / mx * 160, x = 20 + i * 54, r = svgEl("rect", { x, y: 196, width: 38, height: 0, fill: i === 6 ? c : "#444" }); r.style.transition = `all .9s cubic-bezier(.2,.8,.2,1) ${i * 90}ms`; s.appendChild(r); K.onView(s, () => { r.setAttribute("y", 196 - h); r.setAttribute("height", h); }); const t = svgEl("text", { x: x + 4, y: 212, fill: "#666", "font-size": 9, "font-family": "JetBrains Mono" }); t.textContent = "'" + (25 + i); s.appendChild(t); });
+      s.appendChild(svgEl("line", { x1: 10, x2: 390, y1: 120, y2: 120, stroke: "#ff3b3b", "stroke-dasharray": "4 4" }));
+      const t = svgEl("text", { x: 300, y: 114, fill: "#ff3b3b", "font-size": 9, "font-family": "JetBrains Mono" }); t.textContent = "cash on hand"; s.appendChild(t);
+    },
+    plane(s, c) { // a flight path that turns into a descent
+      const d = "M0 60 C80 40 140 50 190 70 S290 150 400 196", pth = svgEl("path", { d, fill: "none", stroke: c, "stroke-width": 2, "stroke-dasharray": "6 6" }); s.appendChild(pth);
+      [["FY18", 40], ["FY19", 190], ["2024", 360]].forEach(([n, x]) => { const t = svgEl("text", { x, y: 30, fill: "#666", "font-size": 10, "font-family": "JetBrains Mono" }); t.textContent = n; s.appendChild(t); s.appendChild(svgEl("line", { x1: x + 10, x2: x + 10, y1: 36, y2: 210, stroke: "#1e1e1e" })); });
+      const pl = svgEl("path", { d: "M-9 -5 L9 0 L-9 5 L-5 0 Z", fill: c }); s.appendChild(pl);
+      const L = pth.getTotalLength(); let t = 0; (function f() { t = (t + 0.0025) % 1; const p = pth.getPointAtLength(t * L), q = pth.getPointAtLength(Math.min(L, t * L + 1)); pl.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 57.3})`); requestAnimationFrame(f); })();
+    },
+    repo(s, c) { // code being typed
+      for (let i = 0; i < 9; i++) { const ind = [0, 1, 1, 2, 2, 1, 0, 1, 1][i] * 22, w = 60 + ((i * 53) % 190), r = svgEl("rect", { x: 26 + ind, y: 24 + i * 20, width: 0, height: 9, rx: 2, fill: i % 3 ? "#3a3a3a" : c }); r.style.transition = `width .5s ${i * 120}ms`; s.appendChild(r); K.onView(s, () => r.setAttribute("width", w)); }
+    },
     equity(s, c) { // a live-ish trend equity with drawdown
       let r = (q => () => (q = (q * 16807) % 2147483647) / 2147483647)(3), y = 180, d = "M0 180", lo = "", peak = 180;
       const ys = []; for (let x = 0; x <= 400; x += 3) { y -= .35 + gauss(r) * 2.6; ys.push([x, y]); }
@@ -357,39 +502,94 @@
       K.onView(s, () => K.drawIn(ln, 2000));
     },
   };
-  F.forEach((f, i) => { const a = document.createElement("a"); a.className = "fc rv" + (f.big ? " big" : ""); a.href = `/p/${f.slug}/`; a.style.setProperty("--a", f.a);
-    a.innerHTML = `<div class="viz"><svg viewBox="0 0 400 220" preserveAspectRatio="none"></svg></div><div class="bd"><div class="top"><span class="num">P-${String(i + 1).padStart(2, "0")}</span><span class="chip">${f.tag}</span></div><h3>${f.t}</h3><p>${f.d}</p><div class="kp">${f.kp.map(([n, l]) => `<div>${n}<small>${l}</small></div>`).join("")}</div><div class="go"><span>enter</span><b>→</b></div></div>`;
-    feat.appendChild(a); VIZ[f.viz](a.querySelector("svg"), f.a, a); });
-
-  /* ---------- github projects ---------- */
+  /* deck engine */
   const LC = { Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", Java: "#b07219", "C++": "#f34b7d" };
   const esc = (t) => String(t ?? "").replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch]));
-  fetch("/api/projects").then((r) => r.json()).then((list) => {
-    const g = list.filter((p) => !p.static), host = $("#gh");
-    if (!g.length) { host.innerHTML = `<div class="gc"><p>GitHub is taking a nap. Try again in a minute.</p></div>`; return; }
-    host.innerHTML = g.map((p, i) => { const gh = p.github || {}, lang = gh.language || (gh.topics || [])[0] || "code";
-      return `<a class="gc" href="/p/${esc(p.slug)}/"><span class="arr">↗</span><span class="id">G-${String(i + 1).padStart(2, "0")}</span><h4>${esc(p.title || gh.name)}</h4><p>${esc(p.tagline || gh.description || "")}</p><div class="meta"><span><span class="dot" style="background:${LC[lang] || "#888"}"></span>${esc(lang)}</span>${gh.stars ? `<span>★ ${gh.stars}</span>` : ""}${gh.updated_at || gh.pushed_at ? `<span>${new Date(gh.pushed_at || gh.updated_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>` : ""}</div></a>`; }).join("");
-  }).catch(() => { $("#gh").innerHTML = `<div class="gc"><p>Couldn't reach GitHub right now.</p></div>`; });
+  const deck = $("#deck"), track = $("#track"), chips = $("#chips");
+  let cur = "all", cards = [], dist = 0;
+  const flat = () => innerWidth < 760 || innerHeight < 640 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function drawChips() { chips.innerHTML = CATS.map(([k, n]) => `<button data-c="${k}" class="${k === cur ? "on" : ""}">${n}<sup>${k === "all" ? F.length : F.filter((f) => f.cat === k).length}</sup></button>`).join(""); }
+  function build() {
+    const list = F.filter((f) => cur === "all" || f.cat === cur), seen = {};
+    track.innerHTML = ""; cards = [];
+    list.forEach((f) => { seen[f.cat] = (seen[f.cat] || 0) + 1; const a = document.createElement("a"); a.className = "fc" + (f.big ? " big" : ""); a.href = f.href || `/p/${f.slug}/`; a.style.setProperty("--a", f.a);
+      a.innerHTML = `<div class="viz"><svg viewBox="0 0 400 220" preserveAspectRatio="none"></svg></div><div class="bd"><div class="top"><span class="num">${PFX[f.cat]}-${String(seen[f.cat]).padStart(2, "0")}</span><span class="chip">${esc(f.tag)}</span></div><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p><div class="kp">${f.kp.map(([n, l]) => `<div>${esc(n)}<small>${esc(l)}</small></div>`).join("")}</div><div class="go"><span>enter</span><b>→</b></div></div>`;
+      track.appendChild(a); cards.push(a); (VIZ[f.viz] || VIZ.repo)(a.querySelector("svg"), f.a, a); });
+    const g = document.createElement("div"); g.className = "fc ghost"; g.innerHTML = `<div><div class="num" style="font-family:var(--display);font-weight:900;font-size:2rem;color:var(--y)">+</div><p style="margin:10px 0 0">next card loading.<br>roadmap: IBC database, Revlon, Go First, a recovery engine.</p></div>`; track.appendChild(g); cards.push(g);
+    layout();
+  }
+  function layout() {
+    const isFlat = flat(); deck.classList.toggle("flat", isFlat);
+    if (isFlat) { deck.style.height = ""; track.style.transform = ""; dist = 0; $("#hint").textContent = "swipe sideways →"; tick(); return; }
+    dist = Math.max(0, track.scrollWidth - innerWidth);
+    deck.style.height = innerHeight + dist * 0.9 + "px"; $("#hint").textContent = "scroll ↓ to deal the cards →"; tick();
+  }
+  function tick() {
+    let p;
+    if (deck.classList.contains("flat")) { const m = track.scrollWidth - track.clientWidth; p = m > 0 ? track.scrollLeft / m : 0; }
+    else { const r = deck.getBoundingClientRect(), run = deck.offsetHeight - innerHeight; p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0; track.style.transform = `translate3d(${-p * dist}px,0,0)`; }
+    $("#rprog").style.width = p * 100 + "%";
+    const mid = innerWidth / 2; let best = 0, bd = 1e9;
+    cards.forEach((c, i) => { const b = c.getBoundingClientRect(), cc = b.left + b.width / 2, off = (cc - mid) / innerWidth; if (Math.abs(cc - mid) < bd) { bd = Math.abs(cc - mid); best = i; }
+      if (!deck.classList.contains("flat") && !c.matches(":hover")) c.style.transform = `rotateY(${(-off * 14).toFixed(2)}deg) translateZ(${(-Math.abs(off) * 60).toFixed(1)}px)`; });
+    const real = cards.length - 1; $("#ctr").innerHTML = `${String(Math.min(best + 1, real)).padStart(2, "0")} <span>/ ${String(real).padStart(2, "0")}</span>`;
+  }
+  track.addEventListener("mouseover", (e) => { const c = e.target.closest(".fc"); if (c && !c.classList.contains("ghost")) c.style.transform = ""; });
+  addEventListener("scroll", tick, { passive: true }); track.addEventListener("scroll", tick, { passive: true });
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 150); });
+  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; cur = b.dataset.c; drawChips(); build(); const top = deck.getBoundingClientRect().top + scrollY; if (scrollY > top) scrollTo({ top, behavior: "smooth" }); });
+  drawChips(); build();
 
-  /* ---------- edge toy ---------- */
-  let edgeChart;
-  function sim(p) {
-    const r = (q => () => (q = (q * 16807) % 2147483647) / 2147483647)(42), N = 200, T = 500, finals = [], series = [];
-    for (let i = 0; i < N; i++) { let w = 100; const ys = [100]; for (let t = 1; t <= T; t++) { w *= r() < p ? 1.02 : .98; if (t % 5 === 0) ys.push(w); } finals.push(w); if (i < 40) series.push(ys); }
-    finals.sort((a, b) => a - b);
-    return { series, up: finals.filter((f) => f > 100).length / N, med: finals[N >> 1] };
+  /* github repos join the deck */
+  fetch("/api/projects").then((r) => r.json()).then((list) => {
+    list.filter((p) => !p.static).forEach((p) => { const gh = p.github || {}, lang = gh.language || (gh.topics || [])[0] || "code";
+      F.push({ cat: "gh", slug: p.slug, a: LC[lang] && lang !== "JavaScript" ? LC[lang] : "#00f0ff", tag: "github · " + lang, t: p.title || gh.name || p.slug, d: p.tagline || gh.description || "", kp: [[gh.stars ? "★ " + gh.stars : "live", "stars"], [gh.pushed_at || gh.updated_at ? new Date(gh.pushed_at || gh.updated_at).toLocaleDateString("en-GB", { month: "short", year: "2-digit" }) : "—", "last push"]], viz: "repo" }); });
+    drawChips(); build();
+  }).catch(() => {});
+
+  /* ---------- craft: find the fulcrum ---------- */
+  const STK = [["DIP loan", "super-senior, new money", 150], ["1L term loan", "first lien on everything", 600], ["2L notes", "second lien", 300], ["Unsecured notes", "a promise, no asset", 450]];
+  $("#ful").innerHTML = STK.map(([n, s2, a]) => `<div class="row"><div><b>${n}</b><small>$${a}M · ${s2}</small></div><div class="bar"><i></i></div><div class="pct">0¢</div></div>`).join("") + `<div class="row" id="eqr"><div><b>Equity</b><small>gets the residual</small></div><div class="bar"><i></i></div><div class="pct">0</div></div>`;
+  const rowsF = [...$("#ful").querySelectorAll(".row")];
+  let fzRec = 0;
+  function ful() {
+    const ev = +$("#ev").value; let left = ev, fz = -1; $("#evv").textContent = ev >= 1000 ? "$" + (ev / 1000).toFixed(2) + "bn" : "$" + ev + "M";
+    STK.forEach(([, , a], i) => { const got = Math.max(0, Math.min(a, left)); left -= a; const r = rowsF[i], pc = got / a; r.querySelector("i").style.width = pc * 100 + "%"; r.querySelector(".pct").textContent = Math.round(pc * 100) + "¢"; const isF = got > 0 && got < a; if (isF) fz = i; r.classList.toggle("fz", isF); r.classList.toggle("dead", got === 0); });
+    const eqv = Math.max(0, ev - 1500), er = rowsF[4]; er.querySelector("i").style.width = Math.min(100, eqv / 3) + "%"; er.querySelector("i").style.background = eqv > 0 ? "var(--y)" : ""; er.querySelector(".pct").textContent = eqv > 0 ? "$" + eqv + "M" : "zero"; er.classList.toggle("fz", eqv > 0 && fz < 0); er.classList.toggle("dead", eqv <= 0);
+    if (fz < 0 && eqv <= 0) fz = STK.findIndex((_, i) => rowsF[i].classList.contains("dead"));
+    fzRec = fz >= 0 && fz < 4 ? Math.max(0, Math.min(1, (ev - STK.slice(0, fz).reduce((x, y) => x + y[2], 0)) / STK[fz][2])) * 100 : 100;
+    const bp = +$("#bp").value; $("#bpv").textContent = bp + "¢"; const ret = (fzRec / bp - 1) * 100; $("#bret").textContent = (ret >= 0 ? "+" : "") + ret.toFixed(0) + "%"; $("#bret").style.color = ret >= 0 ? "var(--green)" : "var(--red)";
+    $("#bretl").textContent = eqv > 0 ? "everyone's paid: you'd be buying equity" : `return on the ${STK[fz][0]} if value holds`;
   }
-  function drawEdge() {
-    const p = +$("#pr").value / 100, s = sim(p), x = s.series[0].map((_, i) => i * 5);
-    $("#pv").textContent = (p * 100).toFixed(1) + "%"; $("#pv").style.color = p > .5 ? "var(--green)" : p < .5 ? "var(--red)" : "var(--y)";
-    $("#pUp").textContent = Math.round(s.up * 100) + "%"; $("#pMed").textContent = (s.med >= 100 ? "+" : "") + (s.med - 100).toFixed(0) + "%";
-    const col = p > .5 ? "#3dff8f" : p < .5 ? "#ff3b3b" : "#e8ff00";
-    const ser = s.series.map((y, i) => ({ name: "path " + (i + 1), x, y, color: col, width: 1 }));
-    ser.push({ name: "start", x, y: x.map(() => 100), color: "#fff", width: 1, dash: "4 4" });
-    if (!edgeChart) edgeChart = K.line($("#edgeChart"), { series: ser, logY: true, h: 320, hover: false, yFmt: (v) => v.toFixed(0) });
-    else edgeChart.update(ser, false);
+  $("#ev").addEventListener("input", () => { $("#pres").querySelectorAll("button").forEach((b) => b.classList.remove("on")); ful(); });
+  $("#bp").addEventListener("input", ful);
+  $("#pres").addEventListener("click", (e) => { const b = e.target.closest("[data-ev]"); if (!b) return; $("#pres").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); const from = +$("#ev").value, to = +b.dataset.ev, t0 = performance.now(); (function an(t) { const k = Math.min(1, (t - t0) / 600), e2 = 1 - Math.pow(1 - k, 3); $("#ev").value = Math.round((from + (to - from) * e2) / 10) * 10; ful(); if (k < 1) requestAnimationFrame(an); })(t0); });
+  ful();
+
+  /* ---------- craft: the clock ---------- */
+  function clock() {
+    const h = +$("#hr").value, m = +$("#tm").value, r = +$("#dr").value / 100, pv = h / Math.pow(1 + r, m / 12);
+    $("#hrv").textContent = h + "¢"; $("#tmv").textContent = m + (m === 1 ? " month" : " months") + (m > 11 ? ` (${(m / 12).toFixed(1)} yrs)` : ""); $("#drv").textContent = Math.round(r * 100) + "%";
+    $("#cb1").style.width = h + "%"; $("#cb2").style.width = pv + "%"; $("#pvv").textContent = pv.toFixed(1) + "¢"; $("#lost").textContent = "−" + (h - pv).toFixed(1) + "¢";
   }
-  $("#pr").addEventListener("input", drawEdge); drawEdge();
+  ["#hr", "#tm", "#dr"].forEach((q) => $(q).addEventListener("input", clock)); clock();
+
+  /* ---------- dossier: the capital structure of me ---------- */
+  const ME = [
+    ["#00f0ff", "senior secured", "The degree", "third-year computer science, Manipal University Jaipur. secured against all future compute.", "~19 yrs"],
+    ["#e8ff00", "first lien", "The day job", "sole finance hire at NeoOdds, a surety-bond financing startup. before that, Thriveiti and ACME Wealth Management: IPO valuations, grey-market pricing, real portfolios.", "on the desk"],
+    ["#ff007f", "second lien", "The research", "an SSRN paper with 2,500+ downloads, under review at two journals. three theses, all interactive on this site. yale's financial markets course, done.", "2,500+ dl"],
+    ["#3dff8f", "mezzanine", "The toolkit", "self-taught quant pipeline: black-scholes and greeks, monte carlo, GARCH, pairs trading, credit risk (PD/LGD/EAD), reinforcement learning. learns by building it and watching it break.", "high yield"],
+    ["#ffb000", "unsecured", "The casebook", "ten distressed case files from primary filings: IBC, Chapter 11, liability management. DHFL, Serta, J.Crew, Windstream and friends.", "deep value"],
+    ["#ffffff", "equity", "Whatever comes next", "the residual claim. currently priced at a discount to intrinsic value. the call option is free.", "∞ upside"],
+  ];
+  $("#stack").innerHTML = ME.map(([c, rk, n, d, tag], i) => `<div class="tr8" style="--a:${c}" data-i="${i}"><div class="h"><div><small>${rk}</small><b>${n}</b></div><em>${tag}</em></div><div class="x"><p>${d}</p></div></div>`).join("");
+  const trs = [...$("#stack").querySelectorAll(".tr8")];
+  $("#stack").addEventListener("click", (e) => { const t = e.target.closest(".tr8"); if (!t) return; const was = t.classList.contains("open"); trs.forEach((x) => x.classList.remove("open")); if (!was) t.classList.add("open"); });
+  const BEL = ["you're a tough credit committee. noted.", "senior lenders are covered. it's a start.", "most of the stack is money-good.", "the junior paper is in the money. you see it.", "full recovery, equity in the money. you should probably hire him."];
+  function belief() { const b = +$("#belief").value / 100 * ME.length; let fz = -1; trs.forEach((t, i) => { const f = Math.max(0, Math.min(1, b - i)); t.style.setProperty("--f", f * 100 + "%"); t.classList.toggle("fz", f > 0 && f < 1); if (f > 0 && f < 1) fz = i; });
+    $("#beliefT").innerHTML = (fz >= 0 ? `fulcrum: <b style="color:var(--y)">${ME[fz][2].toLowerCase()}</b>. ` : "") + BEL[Math.min(4, Math.floor(+$("#belief").value / 20.01))]; }
+  $("#belief").addEventListener("input", belief); belief();
 
   /* ---------- do not press ---------- */
   const msgs = ["told you you'd press it.", "again? fair enough.", "this button genuinely does nothing.", "okay, you're persistent. i respect that.", "fine — curiosity is the whole job, really.", "still here? alright.", "go click a project card instead. that's the good stuff.", "the button's done talking now."];
