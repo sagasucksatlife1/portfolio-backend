@@ -48,14 +48,6 @@ module.exports = [
 
   // ---- live from GitHub (tagline empty -> uses the repo's GitHub description) ----
   { repo: "GD_NEXUS", slug: "gd-nexus", title: "GD Nexus", tagline: "", frontend: null },
-  { repo: "gigtrack", slug: "gigtrack", title: "GigTrack", tagline: "", frontend: null },
-  {
-    repo: "kartikeya_2427030745_predictive_project",
-    slug: "predictive-project",
-    title: "Predictive Modelling Project",
-    tagline: "",
-    frontend: null,
-  },
   {
     repo: "QuantProjects",
     slug: "quantprojects",
@@ -70,6 +62,5 @@ module.exports = [
     tagline: "FastAPI + SQLite, deployed on Render/Vercel — built for ThriveITI",
     frontend: null,
   },
-  { repo: "GOLD_DIGGER", slug: "gold-digger", title: "Gold Digger", tagline: "", frontend: null },
   // Add new projects here. That's it. Backend handles the rest.
 ];
